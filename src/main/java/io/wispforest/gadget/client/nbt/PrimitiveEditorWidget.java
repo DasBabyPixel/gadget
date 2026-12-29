@@ -2,13 +2,14 @@ package io.wispforest.gadget.client.nbt;
 
 import io.wispforest.gadget.client.gui.GuiUtil;
 import io.wispforest.gadget.client.gui.TabTextBoxComponent;
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.component.TextBoxComponent;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.util.UISounds;
 import java.util.function.Function;
+
+import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
+import io.wispforest.gadget.client.gui.framework.ui.component.TextBoxComponent;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.util.UISounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.nbt.Tag;

@@ -1,9 +1,22 @@
 package io.wispforest.gadget.path;
 
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import org.jetbrains.annotations.NotNull;
 
-public record ObjectPath(PathStep[] steps) implements Comparable<ObjectPath> {
-    public static final ObjectPath EMPTY = new ObjectPath(new PathStep[0]);
+import java.util.ArrayList;
+import java.util.List;
+
+public record ObjectPath(List<PathStep> steps) implements Comparable<ObjectPath> {
+    public static final StreamCodec<ByteBuf, ObjectPath> STREAM_CODEC = PathStep.STREAM_CODEC
+            .apply(ByteBufCodecs.list())
+            .map(ObjectPath::new, ObjectPath::steps);
+    public static final ObjectPath EMPTY = new ObjectPath(List.of());
+
+    public ObjectPath {
+        steps = List.copyOf(steps);
+    }
 
     public Object follow(Object o) {
         for (PathStep step : steps) {
@@ -14,71 +27,65 @@ public record ObjectPath(PathStep[] steps) implements Comparable<ObjectPath> {
     }
 
     public Object[] toRealPath(Object o) {
-        Object[] real = new Object[steps.length + 1];
+        Object[] real = new Object[steps.size() + 1];
         real[0] = o;
 
-        for (int i = 0; i < steps.length; i++) {
-            real[i + 1] = steps[i].follow(real[i]);
+        for (int i = 0; i < steps.size(); i++) {
+            real[i + 1] = steps.get(i).follow(real[i]);
         }
 
         return real;
     }
 
     public void set(Object o, Object to) {
-        for (int i = 0; i < steps.length - 1; i++)
-            o = steps[i].follow(o);
+        // TODO ObjectPath is now immutable, need some way to implement use cases of this
+        for (int i = 0; i < steps.size() - 1; i++)
+            o = steps.get(i).follow(o);
 
-        steps[steps.length - 1].set(o, to);
+        steps.getLast().set(o, to);
     }
 
     public String name() {
-        return steps[steps.length - 1].toString();
+        return steps.getLast().toString();
     }
 
     public ObjectPath parent() {
-        PathStep[] newSteps = new PathStep[steps.length - 1];
-
-        System.arraycopy(steps, 0, newSteps, 0, steps.length - 1);
-
-        return new ObjectPath(newSteps);
+        var newList = this.steps.subList(0, this.steps.size() - 1);
+        return new ObjectPath(newList);
     }
 
     public ObjectPath then(PathStep step) {
-        PathStep[] newSteps = new PathStep[steps.length + 1];
-
-        System.arraycopy(steps, 0, newSteps, 0, steps.length);
-
-        newSteps[newSteps.length - 1] = step;
-
+        var newSteps = new ArrayList<>(this.steps);
+        newSteps.add(step);
         return new ObjectPath(newSteps);
     }
 
     @Override
     public int compareTo(@NotNull ObjectPath o) {
-        for (int i = 0; i < o.steps.length && i < steps.length; i++) {
-            int compared = steps[i].toString().compareTo(o.steps[i].toString());
+        for (int i = 0; i < o.steps.size() && i < steps.size(); i++) {
+            int compared = steps.get(i).toString().compareTo(o.steps.get(i).toString());
 
             if (compared != 0)
                 return compared;
         }
 
-        return steps.length - o.steps.length;
+        return steps.size() - o.steps.size();
     }
 
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
 
-        for (int i = 0; i < steps.length; i++) {
+        for (int i = 0; i < steps.size(); i++) {
             if (i > 0) sb.append('.');
 
-            sb.append(steps[i].toString());
+            sb.append(steps.get(i).toString());
         }
 
         return sb.toString();
     }
 
     public PathStep last() {
-        return steps[steps.length - 1];
+        return steps.getLast();
     }
 }

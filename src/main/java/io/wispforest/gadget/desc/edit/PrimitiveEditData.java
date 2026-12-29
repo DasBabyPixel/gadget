@@ -1,6 +1,11 @@
 package io.wispforest.gadget.desc.edit;
 
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+
 public record PrimitiveEditData(PrimitiveEditType<?> type, String data) {
+    public static final StreamCodec<ByteBuf, PrimitiveEditData> STREAM_CODEC = StreamCodec.composite(PrimitiveEditType.STREAM_CODEC, PrimitiveEditData::type, ByteBufCodecs.STRING_UTF8, PrimitiveEditData::data, PrimitiveEditData::new);
     @SuppressWarnings("unchecked")
     public static PrimitiveEditData forObject(Object o) {
         if (o == null)

@@ -1,13 +1,13 @@
 package io.wispforest.gadget.client.gui;
 
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.core.HorizontalAlignment;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.OwoUIAdapter;
-import io.wispforest.owo.ui.core.Surface;
-import io.wispforest.owo.ui.core.VerticalAlignment;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.container.UIContainers;
+import io.wispforest.gadget.client.gui.framework.ui.core.HorizontalAlignment;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIAdapter;
+import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
+import io.wispforest.gadget.client.gui.framework.ui.core.VerticalAlignment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

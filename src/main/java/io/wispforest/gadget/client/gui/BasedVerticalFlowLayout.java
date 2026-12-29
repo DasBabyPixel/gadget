@@ -1,7 +1,7 @@
 package io.wispforest.gadget.client.gui;
 
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
 
 // TODO: replace with just FlowLayout
 public class BasedVerticalFlowLayout extends FlowLayout {

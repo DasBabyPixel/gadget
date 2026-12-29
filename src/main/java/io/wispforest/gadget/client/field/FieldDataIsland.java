@@ -3,6 +3,11 @@ package io.wispforest.gadget.client.field;
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.GuiUtil;
 import io.wispforest.gadget.client.gui.SubObjectContainer;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.container.UIContainers;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
 import io.wispforest.gadget.client.gui.search.SearchAnchorComponent;
 import io.wispforest.gadget.client.nbt.KeyAdderWidget;
 import io.wispforest.gadget.client.nbt.NbtDataIsland;
@@ -14,11 +19,6 @@ import io.wispforest.gadget.network.FieldData;
 import io.wispforest.gadget.path.FieldPathStep;
 import io.wispforest.gadget.path.ObjectPath;
 import io.wispforest.gadget.path.PathStep;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.Sizing;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -55,7 +55,7 @@ public class FieldDataIsland extends FieldDataHolder<ClientFieldDataNode> {
 
         node.containerComponent = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
 
-        if (path.steps().length > 0) {
+        if (path.steps().size() > 0) {
             var row = UIContainers.horizontalFlow(Sizing.content(), Sizing.content());
 
             node.containerComponent.child(row);
@@ -74,7 +74,7 @@ public class FieldDataIsland extends FieldDataHolder<ClientFieldDataNode> {
                             .withStyle(ChatFormatting.YELLOW))));
 
             MutableComponent rowText = Component.literal("")
-                .append(Component.literal(data.obj().type().charAt(0) + " ")
+                .append(Component.literal(data.obj().type().type().charAt(0) + " ")
                     .withStyle(x -> x.withColor(data.obj().color())))
                 .append(nameText);
             var rowLabel = UIComponents.label(rowText);

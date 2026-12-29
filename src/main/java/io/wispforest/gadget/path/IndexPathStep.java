@@ -1,12 +1,16 @@
 package io.wispforest.gadget.path;
 
 import com.google.common.collect.Iterators;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 import java.lang.reflect.Array;
 import java.util.List;
 import java.util.Map;
 
 public record IndexPathStep(int idx) implements PathStep {
+    public static final StreamCodec<ByteBuf, IndexPathStep> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(IndexPathStep::new, IndexPathStep::idx);
     @Override
     public Object follow(Object o) {
         if (o instanceof Map<?, ?> map)
@@ -34,6 +38,11 @@ public record IndexPathStep(int idx) implements PathStep {
         } else {
             throw new UnsupportedOperationException("Tried to set an IndexPathStep on a non-list object!");
         }
+    }
+
+    @Override
+    public Type type() {
+        return Type.INDEX;
     }
 
     @Override

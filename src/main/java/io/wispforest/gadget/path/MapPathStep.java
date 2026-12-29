@@ -1,8 +1,13 @@
 package io.wispforest.gadget.path;
 
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+
 import java.util.Map;
 
-public record MapPathStep(MapPathStepType type, String key) implements PathStep {
+public record MapPathStep(MapPathStepType mapType, String key) implements PathStep {
+    public static final StreamCodec<ByteBuf, MapPathStep> STREAM_CODEC = StreamCodec.composite(MapPathStepType.STREAM_CODEC, MapPathStep::mapType, ByteBufCodecs.STRING_UTF8, MapPathStep::key, MapPathStep::new);
     @SuppressWarnings("unchecked")
     @Override
     public Object follow(Object o) {
@@ -11,7 +16,7 @@ public record MapPathStep(MapPathStepType type, String key) implements PathStep 
 
         var basedMap = (Map<Object, ?>) map;
 
-        return basedMap.get(type.fromNetwork(key));
+        return basedMap.get(mapType.fromNetwork(key));
     }
 
     @SuppressWarnings("unchecked")
@@ -22,11 +27,16 @@ public record MapPathStep(MapPathStepType type, String key) implements PathStep 
 
         var basedMap = (Map<Object, Object>) map;
 
-        basedMap.put(type.fromNetwork(key), to);
+        basedMap.put(mapType.fromNetwork(key), to);
+    }
+
+    @Override
+    public Type type() {
+        return Type.MAP;
     }
 
     @Override
     public String toString() {
-        return "[" + type.toPretty(type.fromNetwork(key)) + "]";
+        return "[" + mapType.toPretty(mapType.fromNetwork(key)) + "]";
     }
 }

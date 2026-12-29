@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import org.apache.logging.log4j.LogManager;
 
 import java.util.HashSet;
@@ -57,7 +58,11 @@ public final class ChatLogCommand {
 
         ChatLogAppender.INSTANCE.allowedLoggerNames().add(loggerName);
 
-        ctx.getSource().sendFeedback(Component.translatable("commands.gadget.chat-log.enable.success", loggerName));
+        ctx
+                .getSource()
+                .sendFeedback(Component.translatable("commands.gadget.chat-log.enable.success", Component
+                        .literal(loggerName)
+                        .withColor(TextColor.YELLOW)));
 
         return 0;
     }
@@ -67,7 +72,11 @@ public final class ChatLogCommand {
 
         ChatLogAppender.INSTANCE.allowedLoggerNames().remove(loggerName);
 
-        ctx.getSource().sendFeedback(Component.translatable("commands.gadget.chat-log.disable.success", loggerName));
+        ctx
+                .getSource()
+                .sendFeedback(Component.translatable("commands.gadget.chat-log.disable.success", Component
+                        .literal(loggerName)
+                        .withColor(TextColor.YELLOW)));
 
         return 0;
     }

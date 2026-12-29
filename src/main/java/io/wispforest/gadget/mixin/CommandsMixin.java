@@ -17,6 +17,6 @@ public class CommandsMixin {
         boolean canReplaceStacks = Permissions.check(player, "gadget.replaceStack", 4);
         boolean canRequestServerData = Permissions.check(player, "gadget.requestServerData", 4);
 
-        GadgetNetworking.CHANNEL.serverHandle(player).send(new AnnounceS2CPacket(canReplaceStacks, canRequestServerData));
+        GadgetNetworking.sendToPlayer(player, new AnnounceS2CPacket(canReplaceStacks, canRequestServerData));
     }
 }

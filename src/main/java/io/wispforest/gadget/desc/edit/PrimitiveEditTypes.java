@@ -2,7 +2,6 @@ package io.wispforest.gadget.desc.edit;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
-import io.wispforest.endec.Endec;
 import io.wispforest.gadget.util.ReflectionUtil;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,7 +20,6 @@ public final class PrimitiveEditTypes {
     private static final BiMap<String, PrimitiveEditType<?>> REGISTRY = HashBiMap.create();
     private static final Map<Class<?>, PrimitiveEditType<?>> CLASS_TO_TYPE = new HashMap<>();
 
-    static final Endec<PrimitiveEditType<?>> ENDEC = Endec.STRING.xmap(REGISTRY::get, REGISTRY.inverse()::get);
 
     private PrimitiveEditTypes() {
 
@@ -43,6 +41,14 @@ public final class PrimitiveEditTypes {
     @SuppressWarnings("unchecked")
     public static <T> PrimitiveEditType<T> getFor(Class<T> klass) {
         return (PrimitiveEditType<T>) ReflectionUtil.findFor(klass, CLASS_TO_TYPE);
+    }
+
+    public static String getName(PrimitiveEditType<?> type) {
+        return REGISTRY.inverse().get(type);
+    }
+
+    public static PrimitiveEditType<?> getByName(String name) {
+        return REGISTRY.get(name);
     }
 
     @SuppressWarnings("unchecked")

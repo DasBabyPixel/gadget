@@ -1,12 +1,18 @@
 package io.wispforest.gadget.client.gui;
 
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.core.*;
-import io.wispforest.owo.ui.util.UISounds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+
+import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIGraphics;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
+import io.wispforest.gadget.client.gui.framework.ui.core.UIComponent;
+import io.wispforest.gadget.client.gui.framework.ui.util.UISounds;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 

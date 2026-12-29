@@ -1,10 +1,10 @@
 package io.wispforest.gadget.client.gui;
 
-import io.wispforest.owo.ui.component.ButtonComponent;
-import io.wispforest.owo.ui.component.SliderComponent;
-import io.wispforest.owo.ui.core.OwoUIGraphics;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.util.NinePatchTexture;
+import io.wispforest.gadget.client.gui.framework.ui.component.ButtonComponent;
+import io.wispforest.gadget.client.gui.framework.ui.component.SliderComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIGraphics;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.util.NinePatchTexture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;

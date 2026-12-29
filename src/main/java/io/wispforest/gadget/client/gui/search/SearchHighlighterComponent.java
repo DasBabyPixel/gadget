@@ -3,8 +3,13 @@
 
 package io.wispforest.gadget.client.gui.search;
 
-import io.wispforest.owo.ui.base.BaseUIComponent;
-import io.wispforest.owo.ui.core.*;
+
+import io.wispforest.gadget.client.gui.framework.ui.base.BaseUIComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.Color;
+import io.wispforest.gadget.client.gui.framework.ui.core.Easing;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIGraphics;
+import io.wispforest.gadget.client.gui.framework.ui.core.Positioning;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
 
 public class SearchHighlighterComponent extends BaseUIComponent {
 

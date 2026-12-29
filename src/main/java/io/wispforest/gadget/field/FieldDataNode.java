@@ -35,7 +35,7 @@ public class FieldDataNode<N extends FieldDataNode<N>> {
         this.isMixin = data.isMixin();
 
         HIDDEN_FIELDS.register(newList -> {
-            if (path.steps().length > 0
+            if (!path.steps().isEmpty()
              && path.last() instanceof FieldPathStep field
              && newList.contains(field.fieldId())) {
                 onRemoved();

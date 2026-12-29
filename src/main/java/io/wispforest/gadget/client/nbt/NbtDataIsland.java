@@ -2,13 +2,13 @@ package io.wispforest.gadget.client.nbt;
 
 import io.wispforest.gadget.client.gui.GuiUtil;
 import io.wispforest.gadget.client.gui.SubObjectContainer;
+import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.container.UIContainers;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
 import io.wispforest.gadget.mixin.TagTypesAccessor;
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.Sizing;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextColor;
 import org.jetbrains.annotations.Nullable;
 
 public class NbtDataIsland extends FlowLayout {
@@ -69,7 +70,7 @@ public class NbtDataIsland extends FlowLayout {
 
         row.child(label);
 
-        rowText.append(typeText(element.getType(), ""));
+        rowText.append(typeText(element.getType(), DisplayType.SHORT));
         rowText.append(" " + path.name() + " ");
 
         if (element instanceof StringTag string) {
@@ -217,44 +218,98 @@ public class NbtDataIsland extends FlowLayout {
         var dropdown = GuiUtil.contextMenu(GuiUtil.root(this), mouseX, mouseY);
 
         for (TagType<?> type : TagTypesAccessor.getTYPES()) {
-            dropdown.button(typeText(type, ".full"),
+            dropdown.button(typeText(type, DisplayType.FULL),
                 unused -> consumer.accept(type));
         }
     }
 
-    MutableComponent typeText(TagType<?> type, String suffix) {
-        String name;
+    private static MutableComponent c(String u, TextColor c) {
+        return Component.literal(u).withColor(c);
+    }
 
-        if (type == CompoundTag.TYPE)
-            name = "compound";
-        else if (type == ListTag.TYPE)
-            name = "list";
-        else if (type == ByteArrayTag.TYPE)
-            name = "byte_array";
-        else if (type == IntArrayTag.TYPE)
-            name = "int_array";
-        else if (type == LongArrayTag.TYPE)
-            name = "long_array";
-        else if (type == StringTag.TYPE)
-            name = "string";
-        else if (type == ByteTag.TYPE)
-            name = "byte";
-        else if (type == ShortTag.TYPE)
-            name = "short";
-        else if (type == IntTag.TYPE)
-            name = "int";
-        else if (type == LongTag.TYPE)
-            name = "long";
-        else if (type == FloatTag.TYPE)
-            name = "float";
-        else if (type == DoubleTag.TYPE)
-            name = "double";
-        else if (type == EndTag.TYPE)
-            name = "end";
-        else
-            name = "unknown";
+    private static MutableComponent c(String u, int c) {
+        return Component.literal(u).withColor(c);
+    }
 
-        return Component.translatable("text.gadget.nbt." + name + suffix);
+    private static MutableComponent c(String u, String rem, TextColor c) {
+        return Component.literal(u).withColor(c).append(rem);
+    }
+
+    private static MutableComponent c(String u, String rem, int c) {
+        return Component.literal(u).withColor(c).append(rem);
+    }
+
+    private static MutableComponent c(String u1, String rem1, String u2, String rem2, int c) {
+        return Component.literal(u1).withColor(c).append(rem1).append(Component.literal(u2).withColor(c)).append(rem2);
+    }
+
+    MutableComponent typeText(TagType<?> type, DisplayType displayType) {
+        return switch (displayType) {
+            case SHORT -> {
+                if (type == CompoundTag.TYPE) {
+                    yield c("c", 0x0197F6);
+                } else if (type == ListTag.TYPE) {
+                    yield c("L", 0x1560BD);
+                } else if (type == ByteArrayTag.TYPE) {
+                    yield c("ba", 0x3A7CA5);
+                } else if (type == IntArrayTag.TYPE) {
+                    yield c("ia", 0x0047AB);
+                } else if (type == LongArrayTag.TYPE) {
+                    yield c("la", 0x74B3CE);
+                } else if (type == StringTag.TYPE) {
+                    yield c("s", 0xFFFF00);
+                } else if (type == ByteTag.TYPE) {
+                    yield c("b", 0x03C04A);
+                } else if (type == ShortTag.TYPE) {
+                    yield c("s", 0x597D35);
+                } else if (type == IntTag.TYPE) {
+                    yield c("i", 0x00FF00);
+                } else if (type == LongTag.TYPE) {
+                    yield c("l", 0x03AC13);
+                } else if (type == FloatTag.TYPE) {
+                    yield c("f", 0xED7014);
+                } else if (type == DoubleTag.TYPE) {
+                    yield c("d", 0xEC9706);
+                } else if (type == EndTag.TYPE) {
+                    yield c("e", TextColor.GRAY);
+                }
+                yield c("u", TextColor.DARK_GRAY);
+            }
+            case FULL -> {
+                if (type == CompoundTag.TYPE) {
+                    yield c("c", "ompound", 0x0197F6);
+                } else if (type == ListTag.TYPE) {
+                    yield c("L", "ist", 0x1560BD);
+                } else if (type == ByteArrayTag.TYPE) {
+                    yield c("b", "yte ", "a", "rray", 0x3A7CA5);
+                } else if (type == IntArrayTag.TYPE) {
+                    yield c("i", "nt ", "a", "rray", 0x0047AB);
+                } else if (type == LongArrayTag.TYPE) {
+                    yield c("l", "ong ", "a", "rray", 0x74B3CE);
+                } else if (type == StringTag.TYPE) {
+                    yield c("s", "string", 0xFFFF00);
+                } else if (type == ByteTag.TYPE) {
+                    yield c("b", "yte", 0x03C04A);
+                } else if (type == ShortTag.TYPE) {
+                    yield c("s", "hort", 0x597D35);
+                } else if (type == IntTag.TYPE) {
+                    yield c("i", "nt", 0x00FF00);
+                } else if (type == LongTag.TYPE) {
+                    yield c("l", "ong", 0x03AC13);
+                } else if (type == FloatTag.TYPE) {
+                    yield c("f", "loat", 0xED7014);
+                } else if (type == DoubleTag.TYPE) {
+                    yield c("d", "ouble", 0xEC9706);
+                } else if (type == EndTag.TYPE) {
+                    yield c("e", "nd", TextColor.GRAY);
+                }
+                yield c("u", "nknown", TextColor.DARK_GRAY);
+            }
+        };
+    }
+
+    enum DisplayType {
+        SHORT, FULL
     }
 
     public void reloadPath(NbtPath path) {

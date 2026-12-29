@@ -1,9 +1,9 @@
 package io.wispforest.gadget.client.gui;
 
-import io.wispforest.owo.ui.container.WrappingParentUIComponent;
-import io.wispforest.owo.ui.core.OwoUIGraphics;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.core.UIComponent;
+import io.wispforest.gadget.client.gui.framework.ui.container.WrappingParentUIComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIGraphics;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.UIComponent;
 import net.minecraft.client.input.MouseButtonEvent;
 
 /**
@@ -11,7 +11,7 @@ import net.minecraft.client.input.MouseButtonEvent;
  * <p> Mainly used to make {@link io.wispforest.owo.ui.container.OverlayContainer} think that the click was inside the box
  * and not close.
  *
- * @param <C> Wrapped {@link UIComponent} type.
+ * @param <C> Wrapped {@link UIComponent} mapType.
  */
 public class EventEaterWrapper<C extends UIComponent> extends WrappingParentUIComponent<C> {
     public EventEaterWrapper(C child) {

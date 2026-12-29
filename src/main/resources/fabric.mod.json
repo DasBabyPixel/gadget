@@ -30,6 +30,9 @@
         ],
         "client": [
             "io.wispforest.gadget.client.GadgetClient"
+        ],
+        "modmenu": [
+            "io.wispforest.gadget.client.config.GadgetModMenuApi"
         ]
     },
     "mixins": [
@@ -46,6 +49,20 @@
                 "modmenu.mastodon": "https://mstdn.social/@BasiqueEvangelist",
                 "modmenu.wiki": "https://docs.wispforest.io/gadget/"
             }
+        },
+        "loom:injected_interfaces": {
+            "net/minecraft/client/gui/components/AbstractWidget": [
+                "io/wispforest/gadget/client/gui/framework/ui/inject/UIComponentStub"
+            ],
+            "net/minecraft/client/gui/components/EditBox": [
+                "io/wispforest/gadget/client/gui/framework/ui/inject/GreedyInputUIComponent"
+            ],
+            "net/minecraft/world/inventory/AbstractContainerMenu": [
+                "io/wispforest/gadget/client/gui/framework/client/screens/OwoAbstractContainerMenu"
+            ],
+            "net/minecraft/client/gui/GuiGraphicsExtractor": [
+                "io/wispforest/gadget/client/gui/framework/ui/util/MatrixStackTransformer"
+            ]
         }
     },
 
@@ -54,7 +71,6 @@
         "fabric-api": ">=0.141.3",
         "minecraft": ">=26.2",
         "java": ">=25",
-        "owo": ">=0.13.0",
         "fabric-permissions-api-v0": ">=0.6.1"
     }
 }

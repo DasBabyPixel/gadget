@@ -2,9 +2,23 @@ package io.wispforest.gadget.client.gui;
 
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.DialogUtil;
+import io.wispforest.gadget.client.GadgetClientNetworking;
 import io.wispforest.gadget.client.ServerData;
 import io.wispforest.gadget.client.dump.ClientPacketDumper;
 import io.wispforest.gadget.client.dump.OpenDumpScreen;
+import io.wispforest.gadget.client.gui.framework.ui.base.BaseOwoScreen;
+import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.container.ScrollContainer;
+import io.wispforest.gadget.client.gui.framework.ui.container.UIContainers;
+import io.wispforest.gadget.client.gui.framework.ui.core.Color;
+import io.wispforest.gadget.client.gui.framework.ui.core.HorizontalAlignment;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIAdapter;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
+import io.wispforest.gadget.client.gui.framework.ui.core.VerticalAlignment;
 import io.wispforest.gadget.client.resource.ViewClassesScreen;
 import io.wispforest.gadget.client.resource.ViewResourcesScreen;
 import io.wispforest.gadget.network.GadgetNetworking;
@@ -12,18 +26,6 @@ import io.wispforest.gadget.network.packet.c2s.ListResourcesC2SPacket;
 import io.wispforest.gadget.util.FileUtil;
 import io.wispforest.gadget.util.NumberUtil;
 import io.wispforest.gadget.util.ResourceUtil;
-import io.wispforest.owo.ui.base.BaseOwoScreen;
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.ScrollContainer;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.core.*;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -31,6 +33,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
 
 public class GadgetScreen extends BaseOwoScreen<FlowLayout> {
     private final Screen parent;
@@ -60,7 +68,9 @@ public class GadgetScreen extends BaseOwoScreen<FlowLayout> {
         rootComponent.child(scroll.child(main));
         main.padding(Insets.of(15));
 
-        LabelComponent openOther = UIComponents.label(Component.translatable("text.gadget.open_other_dump"));
+        LabelComponent openOther = UIComponents.label(Component
+                .translatable("text.gadget.open_other_dump")
+                .withStyle(ChatFormatting.UNDERLINE));
 
         openOther.margins(Insets.bottom(4));
         GuiUtil.semiButton(openOther, () -> {
@@ -73,7 +83,9 @@ public class GadgetScreen extends BaseOwoScreen<FlowLayout> {
 
         main.child(openOther);
 
-        LabelComponent inspectResources = UIComponents.label(Component.translatable("text.gadget.inspect_resources"));
+        LabelComponent inspectResources = UIComponents.label(Component
+                .translatable("text.gadget.inspect_resources")
+                .withStyle(ChatFormatting.UNDERLINE));
 
         inspectResources.margins(Insets.bottom(4));
         GuiUtil.semiButton(inspectResources,
@@ -96,17 +108,20 @@ public class GadgetScreen extends BaseOwoScreen<FlowLayout> {
         main.child(inspectResources);
 
         if (ServerData.canRequestServerData()) {
-            LabelComponent inspectServerData = UIComponents.label(Component.translatable("text.gadget.inspect_server_data"));
+            LabelComponent inspectServerData = UIComponents.label(Component
+                    .translatable("text.gadget.inspect_server_data")
+                    .withStyle(ChatFormatting.UNDERLINE));
 
             inspectServerData.margins(Insets.bottom(4));
-            GuiUtil.semiButton(inspectServerData,
-                () -> GadgetNetworking.CHANNEL.clientHandle().send(new ListResourcesC2SPacket()));
+            GuiUtil.semiButton(inspectServerData, () -> GadgetClientNetworking.sendToServer(new ListResourcesC2SPacket()));
 
             main.child(inspectServerData);
         }
 
         if (Gadget.CONFIG.inspectClasses()) {
-            inspectClasses = UIComponents.label(Component.translatable("text.gadget.inspect_exported_classes"));
+            inspectClasses = UIComponents.label(Component
+                    .translatable("text.gadget.inspect_exported_classes")
+                    .withStyle(ChatFormatting.UNDERLINE));
 
             inspectClasses.margins(Insets.bottom(4));
             GuiUtil.semiButton(inspectClasses,
@@ -138,7 +153,9 @@ public class GadgetScreen extends BaseOwoScreen<FlowLayout> {
                 row.child(UIComponents.label(labelText))
                     .padding(Insets.bottom(2));
 
-                LabelComponent openLabel = UIComponents.label(Component.translatable("text.gadget.open"));
+                LabelComponent openLabel = UIComponents.label(Component
+                        .translatable("text.gadget.open")
+                        .withStyle(ChatFormatting.UNDERLINE));
 
                 GuiUtil.semiButton(openLabel,
                     () -> OpenDumpScreen.openWithProgress(this, dump));
@@ -154,7 +171,9 @@ public class GadgetScreen extends BaseOwoScreen<FlowLayout> {
     @Override
     public boolean keyPressed(KeyEvent input) {
         if (input.key() == GLFW.GLFW_KEY_LEFT_SHIFT || input.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) {
-            inspectClasses.text(Component.translatable("text.gadget.inspect_all_classes"));
+            inspectClasses.text(Component
+                    .translatable("text.gadget.inspect_all_classes")
+                    .withStyle(ChatFormatting.UNDERLINE));
         }
 
         return super.keyPressed(input);
@@ -163,7 +182,9 @@ public class GadgetScreen extends BaseOwoScreen<FlowLayout> {
     @Override
     public boolean keyReleased(KeyEvent input) {
         if (input.key() == GLFW.GLFW_KEY_LEFT_SHIFT || input.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) {
-            inspectClasses.text(Component.translatable("text.gadget.inspect_exported_classes"));
+            inspectClasses.text(Component
+                    .translatable("text.gadget.inspect_exported_classes")
+                    .withStyle(ChatFormatting.UNDERLINE));
         }
 
         return super.keyReleased(input);

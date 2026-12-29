@@ -1,7 +1,7 @@
 package io.wispforest.gadget.client.gui;
 
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.core.Size;
+import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.Size;
 import net.minecraft.network.chat.Component;
 
 public class BasedLabelComponent extends LabelComponent {

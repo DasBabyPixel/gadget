@@ -1,19 +1,18 @@
 package io.wispforest.gadget.path;
 
 
-import io.wispforest.endec.Endec;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 public record EnumMapPathStepType(Class<?> klass) implements MapPathStepType {
-    public static final Endec<EnumMapPathStepType> ENDEC = Endec.STRING.xmap(
-        name -> {
-            try {
-                return new EnumMapPathStepType(Class.forName(name));
-            } catch (ClassNotFoundException e) {
-                throw new RuntimeException(e);
-            }
-        },
-        type -> type.klass.getName()
-    );
+    public static final StreamCodec<ByteBuf, EnumMapPathStepType> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(s -> {
+        try {
+            return new EnumMapPathStepType(Class.forName(s));
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException(e);
+        }
+    }, s -> s.klass.getName());
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     @Override
@@ -29,5 +28,10 @@ public record EnumMapPathStepType(Class<?> klass) implements MapPathStepType {
     @Override
     public String toPretty(Object obj) {
         return ((Enum<?>) obj).name();
+    }
+
+    @Override
+    public Type type() {
+        return Type.ENUM;
     }
 }

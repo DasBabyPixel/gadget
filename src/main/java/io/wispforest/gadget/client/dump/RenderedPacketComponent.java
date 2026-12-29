@@ -5,6 +5,14 @@ import io.wispforest.gadget.client.gui.BasedLabelComponent;
 import io.wispforest.gadget.client.gui.GuiUtil;
 import io.wispforest.gadget.client.gui.LayoutCacheWrapper;
 import io.wispforest.gadget.client.gui.SubObjectContainer;
+import io.wispforest.gadget.client.gui.framework.ui.container.CollapsibleContainer;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.container.UIContainers;
+import io.wispforest.gadget.client.gui.framework.ui.core.HorizontalAlignment;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
+import io.wispforest.gadget.client.gui.framework.ui.core.UIComponent;
 import io.wispforest.gadget.dump.fake.GadgetReadErrorPacket;
 import io.wispforest.gadget.dump.fake.GadgetWriteErrorPacket;
 import io.wispforest.gadget.dump.read.DumpReaderContext;
@@ -13,15 +21,12 @@ import io.wispforest.gadget.dump.read.SearchTextData;
 import io.wispforest.gadget.dump.read.UnwrappedPacketData;
 import io.wispforest.gadget.util.ContextData;
 import io.wispforest.gadget.util.ReflectionUtil;
-import io.wispforest.owo.ui.container.CollapsibleContainer;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.core.*;
 import java.lang.ref.SoftReference;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextColor;
 import org.apache.commons.lang3.time.DurationFormatUtils;
 
 public class RenderedPacketComponent {
@@ -51,9 +56,13 @@ public class RenderedPacketComponent {
             MutableComponent typeText = net.minecraft.network.chat.Component.literal("");
 
             if (packet.packet() instanceof GadgetReadErrorPacket errorPacket) {
-                typeText.append(net.minecraft.network.chat.Component.translatable("text.gadget.packet_read_error", errorPacket.packetId()));
+                typeText.append(net.minecraft.network.chat.Component
+                        .translatable("text.gadget.packet_read_error", errorPacket.packetId())
+                        .withColor(TextColor.RED));
             } else if (packet.packet() instanceof GadgetWriteErrorPacket errorPacket) {
-                typeText.append(net.minecraft.network.chat.Component.translatable("text.gadget.packet_write_error", errorPacket.packetId()));
+                typeText.append(net.minecraft.network.chat.Component
+                        .translatable("text.gadget.packet_write_error", errorPacket.packetId())
+                        .withColor(TextColor.RED));
             } else {
                 typeText.append(ReflectionUtil.nameWithoutPackage(packet.packet().getClass()));
 
@@ -93,8 +102,9 @@ public class RenderedPacketComponent {
                 || packet.packet() instanceof GadgetWriteErrorPacket) {
                 CollapsibleContainer errors = UIContainers.collapsible(
                     Sizing.content(),
-                    Sizing.content(),
-                    net.minecraft.network.chat.Component.translatable("text.gadget.packet_errors"),
+                    Sizing.content(), net.minecraft.network.chat.Component
+                                .translatable("text.gadget.packet_errors")
+                                .withColor(TextColor.RED),
                     false
                 );
 

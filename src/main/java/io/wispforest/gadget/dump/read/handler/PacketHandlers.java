@@ -19,7 +19,6 @@ public final class PacketHandlers {
     }
 
     public static void init() {
-        OwoSupport.init();
         FapiSupport.init();
 
         PacketUnwrapper.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, LAST_PHASE);

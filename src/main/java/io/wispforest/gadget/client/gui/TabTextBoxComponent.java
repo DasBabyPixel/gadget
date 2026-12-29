@@ -1,7 +1,7 @@
 package io.wispforest.gadget.client.gui;
 
-import io.wispforest.owo.ui.component.TextBoxComponent;
-import io.wispforest.owo.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.component.TextBoxComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
 import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 

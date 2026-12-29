@@ -10,7 +10,7 @@ public class ServerData {
     private static @Nullable AnnounceS2CPacket ANNOUNCE_PACKET;
 
     public static void init() {
-        GadgetNetworking.CHANNEL.registerClientbound(AnnounceS2CPacket.class,
+        GadgetNetworking.CHANNEL.registerClientbound(AnnounceS2CPacket.TYPE,
             (message, access) -> ANNOUNCE_PACKET = message);
 
         ClientPlayConnectionEvents.DISCONNECT.register(

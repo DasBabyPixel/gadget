@@ -1,5 +1,6 @@
 package io.wispforest.gadget.client.log;
 
+import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.mixin.client.ChatComponentAccessor;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -11,6 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
+import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Layout;
 import org.apache.logging.log4j.core.LogEvent;
@@ -21,8 +24,7 @@ public class ChatLogAppender extends AbstractAppender {
     public static final ChatLogAppender INSTANCE = new ChatLogAppender();
     public static final GuiMessageTag MESSAGE_TAG = new GuiMessageTag(
         0x0096FF,
-        null,
-        Component.translatable("chat.tag.gadget.loud_logging"),
+        null, Component.empty().append(Gadget.HEADER).append(Component.translatable("chat.tag.gadget.loud_logging")),
         "Why are you seeing this?"
     );
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
@@ -71,13 +73,37 @@ public class ChatLogAppender extends AbstractAppender {
                 .atZone(ZoneId.systemDefault())
         );
 
-        return Component.translatable(
-            "text.gadget.log_entry",
-            formatDate,
-            Component.translatable("text.gadget.log_level." + event.getLevel().getStandardLevel().name().toLowerCase(Locale.ROOT)),
-            shortenLoggerName(event.getLoggerName()),
-            event.getMessage().getFormattedMessage()
-        );
+        var level = Component.translatable("text.gadget.log_level." + event
+                .getLevel()
+                .getStandardLevel()
+                .name()
+                .toLowerCase(Locale.ROOT));
+        if (event.getLevel().equals(Level.FATAL)) {
+            level.withColor(TextColor.DARK_RED);
+        } else if (event.getLevel().equals(Level.ERROR)) {
+            level.withColor(TextColor.RED);
+        } else if (event.getLevel().equals(Level.WARN)) {
+            level.withColor(TextColor.YELLOW);
+        } else if (event.getLevel().equals(Level.INFO)) {
+            level.withColor(TextColor.BLUE);
+        } else if (event.getLevel().equals(Level.DEBUG)) {
+            level.withColor(TextColor.GRAY);
+        } else if (event.getLevel().equals(Level.TRACE)) {
+            level.withColor(TextColor.DARK_GRAY);
+        } else {
+            level.withColor(TextColor.LIGHT_PURPLE);
+        }
+
+
+        return Component
+                .translatable("text.gadget.log_entry", Component
+                        .literal(formatDate)
+                        .withColor(TextColor.WHITE), level, Component
+                        .literal(shortenLoggerName(event.getLoggerName()))
+                        .withColor(TextColor.AQUA), Component
+                        .literal(event.getMessage().getFormattedMessage())
+                        .withColor(TextColor.WHITE))
+                .withColor(TextColor.DARK_GRAY);
     }
 
     @Override

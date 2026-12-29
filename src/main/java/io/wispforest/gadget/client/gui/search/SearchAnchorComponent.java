@@ -3,11 +3,12 @@
 
 package io.wispforest.gadget.client.gui.search;
 
-import io.wispforest.owo.ui.base.BaseUIComponent;
-import io.wispforest.owo.ui.core.OwoUIGraphics;
-import io.wispforest.owo.ui.core.ParentUIComponent;
-import io.wispforest.owo.ui.core.Positioning;
-import io.wispforest.owo.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.base.BaseUIComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIGraphics;
+import io.wispforest.gadget.client.gui.framework.ui.core.ParentUIComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.Positioning;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+
 import java.util.StringJoiner;
 import java.util.function.Supplier;
 

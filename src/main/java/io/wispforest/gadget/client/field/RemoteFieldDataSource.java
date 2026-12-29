@@ -57,7 +57,7 @@ public class RemoteFieldDataSource implements FieldDataSource, AutoCloseable {
 
         GadgetNetworking.CHANNEL.clientHandle().send(new FieldDataRequestC2SPacket(this.target, path, from, limit));
 
-        if (Gadget.CONFIG.internalSettings.dumpFieldDataRequests())
+        if (Gadget.CONFIG.internalSettings().dumpFieldDataRequests())
             Gadget.LOGGER.info("-> {}", path);
 
         return cancelSource.token().wrapFuture(future.orTimeout(10, TimeUnit.SECONDS));
@@ -89,7 +89,7 @@ public class RemoteFieldDataSource implements FieldDataSource, AutoCloseable {
     public void acceptPacket(FieldDataResponseS2CPacket packet) {
         var future = pendingFieldsRequests.remove(packet.path());
 
-        if (Gadget.CONFIG.internalSettings.dumpFieldDataRequests())
+        if (Gadget.CONFIG.internalSettings().dumpFieldDataRequests())
             Gadget.LOGGER.info("<- {}", packet.path());
 
         if (future == null) {
@@ -103,7 +103,7 @@ public class RemoteFieldDataSource implements FieldDataSource, AutoCloseable {
     public void acceptPacket(FieldDataErrorS2CPacket packet) {
         var future = pendingFieldsRequests.remove(packet.path());
 
-        if (Gadget.CONFIG.internalSettings.dumpFieldDataRequests())
+        if (Gadget.CONFIG.internalSettings().dumpFieldDataRequests())
             Gadget.LOGGER.info("<- {} (err)", packet.path());
 
         if (future == null) {

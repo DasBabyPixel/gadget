@@ -66,7 +66,7 @@ public abstract class FieldDataHolder<N extends FieldDataNode<N>> {
                         StringBuilder head = new StringBuilder();
                         var data = entry.getValue();
 
-                        head.append(data.fieldObj().type().charAt(0));
+                        head.append(data.fieldObj().type().type().charAt(0));
                         head.append(" ");
                         head.append(entry.getKey().toString());
 
@@ -133,7 +133,7 @@ public abstract class FieldDataHolder<N extends FieldDataNode<N>> {
                             writer.beginObject();
 
                             writer.name("type");
-                            writer.value(data.fieldObj().type());
+                            writer.value(data.fieldObj().type().type());
 
                             writer.name("is_mixin");
                             writer.value(data.isMixin());

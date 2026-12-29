@@ -1,10 +1,10 @@
 package io.wispforest.gadget.dump.read.unwrapped;
 
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
 import io.wispforest.gadget.util.ErrorSink;
 import io.wispforest.gadget.util.FormattedDumper;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.core.Insets;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;

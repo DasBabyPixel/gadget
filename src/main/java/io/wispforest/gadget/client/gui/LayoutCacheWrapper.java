@@ -1,10 +1,11 @@
 package io.wispforest.gadget.client.gui;
 
-import io.wispforest.owo.ui.container.WrappingParentUIComponent;
-import io.wispforest.owo.ui.core.OwoUIGraphics;
-import io.wispforest.owo.ui.core.Size;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.core.UIComponent;
+
+import io.wispforest.gadget.client.gui.framework.ui.container.WrappingParentUIComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIGraphics;
+import io.wispforest.gadget.client.gui.framework.ui.core.Size;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.UIComponent;
 
 public class LayoutCacheWrapper<C extends UIComponent> extends WrappingParentUIComponent<C> {
     private Size prevSpace;

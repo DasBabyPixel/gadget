@@ -4,6 +4,21 @@ import com.google.gson.stream.JsonWriter;
 import io.wispforest.gadget.client.gui.EventEaterWrapper;
 import io.wispforest.gadget.client.gui.SaveFilePathComponent;
 import io.wispforest.gadget.client.gui.SidebarBuilder;
+import io.wispforest.gadget.client.gui.framework.ui.base.BaseOwoScreen;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.container.OverlayContainer;
+import io.wispforest.gadget.client.gui.framework.ui.container.ScrollContainer;
+import io.wispforest.gadget.client.gui.framework.ui.container.UIContainers;
+import io.wispforest.gadget.client.gui.framework.ui.core.Color;
+import io.wispforest.gadget.client.gui.framework.ui.core.HorizontalAlignment;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIAdapter;
+import io.wispforest.gadget.client.gui.framework.ui.core.Positioning;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
+import io.wispforest.gadget.client.gui.framework.ui.core.UIComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.VerticalAlignment;
 import io.wispforest.gadget.client.gui.search.SearchGui;
 import io.wispforest.gadget.field.FieldDataSource;
 import io.wispforest.gadget.field.LocalFieldDataSource;
@@ -14,13 +29,17 @@ import io.wispforest.gadget.network.packet.c2s.OpenFieldDataScreenC2SPacket;
 import io.wispforest.gadget.path.PathStep;
 import io.wispforest.gadget.util.FormattedDumper;
 import io.wispforest.gadget.util.ProgressToast;
-import io.wispforest.owo.ui.base.BaseOwoScreen;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.OverlayContainer;
-import io.wispforest.owo.ui.container.ScrollContainer;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.core.*;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
+
 import java.io.BufferedOutputStream;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -30,14 +49,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 public class FieldDataScreen extends BaseOwoScreen<FlowLayout> {
     private final InspectionTarget target;
@@ -96,11 +107,26 @@ public class FieldDataScreen extends BaseOwoScreen<FlowLayout> {
 
         SidebarBuilder sidebar = new SidebarBuilder();
 
-        sidebar.button(
-            Component.translatable("text.gadget." + (isClient() ? "client" : "server") + "_view.icon"),
-            Component.translatable("text.gadget." + (isClient() ? "client" : "server") + "_view" + (GadgetNetworking.CHANNEL.canSendToServer() ? "" : ".no_switch") + ".tooltip"),
+        Component icon;
+        Component tooltipView;
+        Component tooltipSwitch;
+        if (isClient()) {
+            icon = Component.translatable("text.gadget.client_view.icon").withColor(TextColor.YELLOW);
+            tooltipView = Component.translatable("text.gadget.client_view.tooltip.view").withColor(TextColor.YELLOW);
+            tooltipSwitch = Component.translatable("text.gadget.client_view.tooltip.switch").withColor(TextColor.GRAY);
+        } else {
+            icon = Component.translatable("text.gadget.server_view.icon").withColor(TextColor.GREEN);
+            tooltipView = Component.translatable("text.gadget.server_view.tooltip.view").withColor(TextColor.GREEN);
+            tooltipSwitch = Component.translatable("text.gadget.server_view.tooltip.switch").withColor(TextColor.GRAY);
+        }
+        var tooltip = Component.empty().append(tooltipView);
+
+        var canSwitch = GadgetNetworking.CHANNEL.clientHandle().canSend(OpenFieldDataScreenC2SPacket.TYPE);
+        if (canSwitch) tooltip = tooltip.append("\n").append(tooltipSwitch);
+
+        sidebar.button(icon, tooltip,
             (mouseX, mouseY) -> {
-                if (!GadgetNetworking.CHANNEL.canSendToServer()) return;
+                if (!GadgetNetworking.CHANNEL.clientHandle().canSend(OpenFieldDataScreenC2SPacket.TYPE)) return;
 
                 if (isClient())
                     GadgetNetworking.CHANNEL.clientHandle().send(new OpenFieldDataScreenC2SPacket(target));
@@ -123,9 +149,7 @@ public class FieldDataScreen extends BaseOwoScreen<FlowLayout> {
             if (input.key() != GLFW.GLFW_KEY_F || !input.hasControlDown())
                 return false;
 
-            uiAdapter.rootComponent.focusHandler().focus(
-                search.searchBox(),
-                io.wispforest.owo.ui.core.UIComponent.FocusSource.MOUSE_CLICK
+            uiAdapter.rootComponent.focusHandler().focus(search.searchBox(), UIComponent.FocusSource.MOUSE_CLICK
             );
 
             return true;
@@ -142,7 +166,7 @@ public class FieldDataScreen extends BaseOwoScreen<FlowLayout> {
             .surface(Surface.DARK_PANEL)
             .padding(Insets.of(8));
 
-        exportModal.child(UIComponents.label(Component.translatable("text.gadget.export.packet_dump"))
+        exportModal.child(UIComponents.label(Component.translatable("text.gadget.export.packet_dump").withStyle(ChatFormatting.BOLD))
             .margins(Insets.bottom(4)));
 
         SaveFilePathComponent savePath =

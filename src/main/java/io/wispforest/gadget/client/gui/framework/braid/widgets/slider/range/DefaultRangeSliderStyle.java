@@ -1,0 +1,39 @@
+package io.wispforest.gadget.client.gui.framework.braid.widgets.slider.range;
+
+import io.wispforest.gadget.client.gui.framework.braid.framework.BuildContext;
+import io.wispforest.gadget.client.gui.framework.braid.framework.widget.InheritedWidget;
+import io.wispforest.gadget.client.gui.framework.braid.framework.widget.Widget;
+import io.wispforest.gadget.client.gui.framework.braid.widgets.basic.Builder;
+import io.wispforest.gadget.client.gui.framework.braid.widgets.slider.range.RangeSliderStyle;
+import org.jetbrains.annotations.Nullable;
+
+public class DefaultRangeSliderStyle extends InheritedWidget {
+
+    public final RangeSliderStyle style;
+
+    public DefaultRangeSliderStyle(RangeSliderStyle style, Widget child) {
+        super(child);
+        this.style = style;
+    }
+
+    public static Widget merge(RangeSliderStyle style, Widget child) {
+        return new Builder(context -> {
+            var contextStyle = DefaultRangeSliderStyle.maybeOf(context);
+            return new DefaultRangeSliderStyle(contextStyle != null ? style.overriding(contextStyle) : style, child);
+        });
+    }
+
+    @Override
+    public boolean mustRebuildDependents(InheritedWidget newWidget) {
+        return !this.style.equals(((DefaultRangeSliderStyle) newWidget).style);
+    }
+
+    public static @Nullable RangeSliderStyle maybeOf(BuildContext context) {
+        var widget = context.dependOnAncestor(DefaultRangeSliderStyle.class);
+        if (widget != null) {
+            return widget.style;
+        } else {
+            return null;
+        }
+    }
+}

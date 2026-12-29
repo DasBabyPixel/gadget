@@ -1,0 +1,31 @@
+package io.wispforest.gadget.client.gui.framework.ui.hud;
+
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.core.Positioning;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.UIComponent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Consumer;
+
+/**
+ * Very simple extension of {@link io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout} that
+ * does not allow children to be layout-positioned, used by {@link Hud}
+ */
+public class HudContainer extends FlowLayout {
+
+    protected HudContainer(Sizing horizontalSizing, Sizing verticalSizing) {
+        super(horizontalSizing, verticalSizing, Algorithm.VERTICAL);
+    }
+
+    @Override
+    protected void mountChild(@Nullable UIComponent child, Consumer<UIComponent> layoutFunc) {
+        if (child == null) return;
+
+        if (child.positioning().get().type == Positioning.Type.LAYOUT) {
+            throw new IllegalStateException("owo-ui HUD components must be explicitly positioned");
+        } else {
+            super.mountChild(child, layoutFunc);
+        }
+    }
+}

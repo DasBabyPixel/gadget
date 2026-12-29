@@ -2,6 +2,7 @@ package io.wispforest.gadget.decompile.handle;
 
 import io.wispforest.gadget.util.ThrowableUtil;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import org.jetbrains.java.decompiler.main.extern.IFernflowerLogger;
 
 public class GadgetFernflowerLogger extends IFernflowerLogger {
@@ -16,9 +17,13 @@ public class GadgetFernflowerLogger extends IFernflowerLogger {
         if (severity == Severity.INFO) {
             handler.logConsumer.accept(Component.translatable("text.gadget.quiltflower_log.info", message));
         } else if (severity == Severity.WARN) {
-            handler.logConsumer.accept(Component.translatable("text.gadget.quiltflower_log.warn", message));
+            handler.logConsumer.accept(Component
+                    .translatable("text.gadget.quiltflower_log.warn", message)
+                    .withColor(TextColor.YELLOW));
         } else if (severity == Severity.ERROR) {
-            handler.logConsumer.accept(Component.translatable("text.gadget.quiltflower_log.error", message));
+            handler.logConsumer.accept(Component
+                    .translatable("text.gadget.quiltflower_log.error", message)
+                    .withColor(TextColor.RED));
         }
     }
 
@@ -30,11 +35,13 @@ public class GadgetFernflowerLogger extends IFernflowerLogger {
             handler.logConsumer.accept(
                 Component.translatable("text.gadget.quiltflower_log.info.with_error", message, fullExceptionText));
         } else if (severity == Severity.WARN) {
-            handler.logConsumer.accept(
-                Component.translatable("text.gadget.quiltflower_log.warn.with_error", message, fullExceptionText));
+            handler.logConsumer.accept(Component
+                    .translatable("text.gadget.quiltflower_log.warn.with_error", message, fullExceptionText)
+                    .withColor(TextColor.YELLOW));
         } else if (severity == Severity.ERROR) {
-            handler.logConsumer.accept(
-                Component.translatable("text.gadget.quiltflower_log.error.with_error", message, fullExceptionText));
+            handler.logConsumer.accept(Component
+                    .translatable("text.gadget.quiltflower_log.error.with_error", message, fullExceptionText)
+                    .withColor(TextColor.RED));
         }
     }
 }

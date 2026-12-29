@@ -1,0 +1,23 @@
+package io.wispforest.gadget.mixin.client.gui.framework.braid;
+
+import net.minecraft.client.gui.render.GuiRenderer;
+import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.renderer.CubeMap;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+
+import java.util.Map;
+
+@Mixin(value = GuiRenderer.class, priority = 1100)
+public interface GuiRendererAccessor {
+    @Accessor("renderState")
+    GuiRenderState owo$getRenderState();
+
+    @Accessor("cubeMap")
+    CubeMap owo$getCubeMap();
+
+    @Accessor("pictureInPictureRenderers")
+    Map<Class<? extends PictureInPictureRenderState>, PictureInPictureRenderer<?>> owo$getPictureInPictureRenderers();
+}

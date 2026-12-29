@@ -1,13 +1,11 @@
 package io.wispforest.gadget.desc.edit;
 
-import io.wispforest.endec.Endec;
-import io.wispforest.endec.annotations.SealedPolymorphic;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
-// This makes ReflectiveEndecBuilder not want to try to wrap this into an ObjectEndec, which would fail.
-@SealedPolymorphic
 public interface PrimitiveEditType<T> {
-    Endec<PrimitiveEditType<?>> ENDEC = PrimitiveEditTypes.ENDEC;
-
+    StreamCodec<ByteBuf, PrimitiveEditType<?>> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(PrimitiveEditTypes::getByName, PrimitiveEditTypes::getName);
     T fromPacket(String repr);
     String toPacket(T value);
 }

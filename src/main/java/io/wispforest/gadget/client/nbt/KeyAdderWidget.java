@@ -2,13 +2,14 @@ package io.wispforest.gadget.client.nbt;
 
 import io.wispforest.gadget.client.gui.GuiUtil;
 import io.wispforest.gadget.client.gui.TabTextBoxComponent;
-import io.wispforest.owo.ui.component.TextBoxComponent;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.ParentUIComponent;
-import io.wispforest.owo.ui.core.Sizing;
 import java.util.function.Predicate;
+
+import io.wispforest.gadget.client.gui.framework.ui.component.TextBoxComponent;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.ParentUIComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.nbt.*;
@@ -33,7 +34,7 @@ public class KeyAdderWidget extends FlowLayout {
         this.type = type;
         this.nameVerifier = nameVerifier;
 
-        child(UIComponents.label(island.typeText(type, "")
+        child(UIComponents.label(island.typeText(type, NbtDataIsland.DisplayType.SHORT)
             .append(" ")));
         child((this.nameField = new TabTextBoxComponent(Sizing.fixed(75)))
             .verticalSizing(Sizing.fixed(8)));

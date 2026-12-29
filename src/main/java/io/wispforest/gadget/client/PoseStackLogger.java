@@ -21,7 +21,11 @@ public final class PoseStackLogger {
     }
 
     public static void logOp(PoseStack stack, boolean push, int indent) {
-        if (ERROR_MODE != 2 && !(Gadget.CONFIG.internalSettings.debugMatrixStackDebugging() && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT))) return;
+        if (ERROR_MODE != 2 && !(Gadget.CONFIG
+                .internalSettings()
+                .debugMatrixStackDebugging() && InputConstants.isKeyDown(Minecraft
+                .getInstance()
+                .getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT))) return;
 
         var log = LOGS.computeIfAbsent(stack, unused -> new StringBuilder());
 
@@ -45,7 +49,9 @@ public final class PoseStackLogger {
     }
 
     public static void startLoggingIfNeeded() {
-        if (Gadget.CONFIG.internalSettings.debugMatrixStackDebugging() && InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT)) {
+        if (Gadget.CONFIG.internalSettings().debugMatrixStackDebugging() && InputConstants.isKeyDown(Minecraft
+                .getInstance()
+                .getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT)) {
             for (var log : LOGS.values()) {
                 Gadget.LOGGER.error("log:\n{}", log);
             }

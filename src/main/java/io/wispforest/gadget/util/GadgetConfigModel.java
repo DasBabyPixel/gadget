@@ -1,31 +1,36 @@
 package io.wispforest.gadget.util;
 
-import io.wispforest.gadget.decompile.QuiltflowerVersions;
-import io.wispforest.owo.config.annotation.Config;
-import io.wispforest.owo.config.annotation.Hook;
-import io.wispforest.owo.config.annotation.Nest;
-import io.wispforest.owo.config.annotation.PredicateConstraint;
-import io.wispforest.owo.config.annotation.RestartRequired;
+import io.wispforest.gadget.client.gui.framework.config.annotation.Config;
+import io.wispforest.gadget.client.gui.framework.config.annotation.Hook;
+import io.wispforest.gadget.client.gui.framework.config.annotation.Nest;
+import io.wispforest.gadget.client.gui.framework.config.annotation.PredicateConstraint;
+import io.wispforest.gadget.client.gui.framework.config.annotation.RestartRequired;
+import io.wispforest.gadget.decompile.VineflowerVersions;
 import net.fabricmc.loader.api.SemanticVersion;
 import net.fabricmc.loader.api.Version;
 import net.fabricmc.loader.api.VersionParsingException;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Config(name = "gadget", wrapperName = "GadgetConfig")
 public class GadgetConfigModel {
+    public static final GadgetConfigModel DEFAULT = new GadgetConfigModel();
     public boolean menuButtonEnabled = true;
     public boolean rightClickDump = true;
     public boolean dropChunkData = false;
     public DumpSafetyMode dumpSafety = DumpSafetyMode.ON_EXIT;
     public boolean debugKeysInScreens = true;
     public boolean matrixStackDebugging = true;
-    @RestartRequired public boolean silenceStartupErrors = true;
-    @PredicateConstraint("isQuiltflowerVersionValid") public String quiltflowerVersion = "LATEST";
+    @RestartRequired
+    public boolean silenceStartupErrors = true;
+    @PredicateConstraint("isQuiltflowerVersionValid")
+    public String vineflowerVersion = VineflowerVersions.LATEST_REFERENCE;
     public boolean inspectClasses = true;
     public boolean fullDecompilationContext = true;
-    @Hook public List<String> hiddenFields = new ArrayList<>(List.of(
+    @Hook
+    public List<String> hiddenFields = new ArrayList<>(List.of(
         "java.lang.Enum#name",
 
         "java.util.ArrayList#elementData",
@@ -65,12 +70,12 @@ public class GadgetConfigModel {
 
         "net.minecraft.class_1297#field_5961"
     ));
-    public boolean errorCheckOwoUi = false;
-    @Nest public InternalSettings internalSettings = new InternalSettings();
+    @Nest
+    public InternalSettings internalSettings = new InternalSettings();
 
-    public static boolean isQuiltflowerVersionValid(String version) {
+    public static boolean isVineflowerVersionValid(String version) {
         if (version.equals("LATEST")) return true;
-        if (!QuiltflowerVersions.versions().contains(version)) return false;
+        if (!VineflowerVersions.versions().contains(version)) return false;
 
         try {
             var v = SemanticVersion.parse(version);
@@ -87,16 +92,21 @@ public class GadgetConfigModel {
     }
 
     public enum DumpSafetyMode {
-        ON_PAUSE(false, false),
-        ON_EXIT(true, false),
-        AFTER_EVERY_PACKET(true, true);
+        ON_PAUSE(Component.translatable("text.config.gadget.enum.dumpSafetyMode.on_pause"), false, false), ON_EXIT(Component.translatable("text.config.gadget.enum.dumpSafetyMode.on_exit"), true, false), AFTER_EVERY_PACKET(Component.translatable("text.config.gadget.enum.dumpSafetyMode.after_every_packet"), true, true);
+
+        private final Component displayName;
 
         private final boolean createExitHook;
         private final boolean flushAfterWrite;
 
-        DumpSafetyMode(boolean createExitHook, boolean flushAfterWrite) {
+        DumpSafetyMode(Component displayName, boolean createExitHook, boolean flushAfterWrite) {
+            this.displayName = displayName;
             this.createExitHook = createExitHook;
             this.flushAfterWrite = flushAfterWrite;
+        }
+
+        public Component displayName() {
+            return displayName;
         }
 
         public boolean createExitHook() {

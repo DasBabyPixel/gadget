@@ -3,16 +3,24 @@ package io.wispforest.gadget.client.nbt;
 import com.mojang.serialization.DataResult;
 import io.wispforest.gadget.client.ServerData;
 import io.wispforest.gadget.client.gui.SidebarBuilder;
+import io.wispforest.gadget.client.gui.framework.ui.base.BaseOwoScreen;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.container.ScrollContainer;
+import io.wispforest.gadget.client.gui.framework.ui.container.UIContainers;
+import io.wispforest.gadget.client.gui.framework.ui.core.Color;
+import io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle;
+import io.wispforest.gadget.client.gui.framework.ui.core.HorizontalAlignment;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIAdapter;
+import io.wispforest.gadget.client.gui.framework.ui.core.Positioning;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
+import io.wispforest.gadget.client.gui.framework.ui.core.VerticalAlignment;
+import io.wispforest.gadget.client.gui.framework.ui.util.UISounds;
+import io.wispforest.gadget.client.gui.framework.util.Observable;
 import io.wispforest.gadget.network.GadgetNetworking;
 import io.wispforest.gadget.network.packet.c2s.ReplaceStackC2SPacket;
-import io.wispforest.owo.ui.base.BaseOwoScreen;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.ScrollContainer;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.core.*;
-import io.wispforest.owo.ui.util.UISounds;
-import io.wispforest.owo.util.Observable;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -22,6 +30,7 @@ import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -138,15 +147,25 @@ public class StackComponentDataScreen extends BaseOwoScreen<FlowLayout> {
             sidebar.child(addButton);
         }
 
-        var infoButton = new SidebarBuilder.Button(Component.translatable("text.gadget.encode_status.success"), Component.translatable("text.gadget.encode_status.success.tooltip"));
+        var infoButton = new SidebarBuilder.Button(Component
+                .translatable("text.gadget.encode_status.success")
+                .withColor(TextColor.GREEN), Component
+                .translatable("text.gadget.encode_status.success.tooltip")
+                .withColor(TextColor.GREEN));
 
         currentEncodingError.observe(error -> {
             if (error == null) {
-                infoButton.icon(Component.translatable("text.gadget.encode_status.success"));
-                infoButton.tooltip(Component.translatable("text.gadget.encode_status.success.tooltip"));
+                infoButton.icon(Component.translatable("text.gadget.encode_status.success").withColor(TextColor.GREEN));
+                infoButton.tooltip(Component
+                        .translatable("text.gadget.encode_status.success.tooltip")
+                        .withColor(TextColor.GREEN));
             } else {
-                infoButton.icon(Component.translatable("text.gadget.encode_status.failure"));
-                infoButton.tooltip(Component.translatable("text.gadget.encode_status.failure.tooltip", error));
+                infoButton.icon(Component
+                        .translatable("text.gadget.encode_status.failure")
+                        .withColor(TextColor.DARK_RED));
+                infoButton.tooltip(Component
+                        .translatable("text.gadget.encode_status.failure.tooltip", Component.literal(error))
+                        .withColor(TextColor.DARK_RED));
             }
         });
 

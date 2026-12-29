@@ -31,7 +31,7 @@ public final class QuiltflowerManager {
     }
 
     public static Path installedPath() {
-        return DLC_DIRECTORY.resolve("quiltflower-" + QuiltflowerVersions.effectiveVersion() + ".jar");
+        return DLC_DIRECTORY.resolve("quiltflower-" + VineflowerVersions.effectiveVersion() + ".jar");
     }
 
 
@@ -46,7 +46,7 @@ public final class QuiltflowerManager {
                 if (!Files.isDirectory(DLC_DIRECTORY))
                     Files.createDirectories(DLC_DIRECTORY);
 
-                String v = QuiltflowerVersions.effectiveVersion();
+                String v = VineflowerVersions.effectiveVersion();
                 String quiltflowerUrl =
                     "https://maven.quiltmc.org/repository/release/org/quiltmc/quiltflower/"
                         + v

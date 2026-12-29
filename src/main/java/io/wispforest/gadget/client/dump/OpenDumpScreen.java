@@ -2,19 +2,27 @@ package io.wispforest.gadget.client.dump;
 
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.*;
+import io.wispforest.gadget.client.gui.framework.ui.base.BaseOwoScreen;
+import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
+import io.wispforest.gadget.client.gui.framework.ui.component.TextBoxComponent;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
+import io.wispforest.gadget.client.gui.framework.ui.container.OverlayContainer;
+import io.wispforest.gadget.client.gui.framework.ui.container.ScrollContainer;
+import io.wispforest.gadget.client.gui.framework.ui.container.UIContainers;
+import io.wispforest.gadget.client.gui.framework.ui.core.Color;
+import io.wispforest.gadget.client.gui.framework.ui.core.HorizontalAlignment;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIAdapter;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIGraphics;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
+import io.wispforest.gadget.client.gui.framework.ui.core.UIComponent;
+import io.wispforest.gadget.client.gui.framework.ui.core.VerticalAlignment;
+import io.wispforest.gadget.client.gui.framework.util.Observable;
 import io.wispforest.gadget.dump.read.DumpedPacket;
 import io.wispforest.gadget.dump.read.PacketDumpReader;
 import io.wispforest.gadget.util.*;
-import io.wispforest.owo.ui.base.BaseOwoScreen;
-import io.wispforest.owo.ui.component.LabelComponent;
-import io.wispforest.owo.ui.component.TextBoxComponent;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
-import io.wispforest.owo.ui.container.OverlayContainer;
-import io.wispforest.owo.ui.container.ScrollContainer;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.core.*;
-import io.wispforest.owo.util.Observable;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -26,11 +34,18 @@ import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.apache.commons.lang3.mutable.MutableLong;
@@ -119,9 +134,7 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
             if (input.key() != GLFW.GLFW_KEY_F || !input.hasControlDown())
                 return false;
 
-            uiAdapter.rootComponent.focusHandler().focus(
-                searchBox,
-                io.wispforest.owo.ui.core.UIComponent.FocusSource.MOUSE_CLICK
+            uiAdapter.rootComponent.focusHandler().focus(searchBox, UIComponent.FocusSource.MOUSE_CLICK
             );
 
             return true;
@@ -152,7 +165,11 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
 
         SidebarBuilder sidebar = new SidebarBuilder();
 
-        FlowLayout infoButton = new SidebarBuilder.Button(Component.translatable("text.gadget.info"), Component.empty()) {
+        FlowLayout infoButton = new SidebarBuilder.Button(Component
+                .translatable("text.gadget.info")
+                .withStyle(Style.EMPTY
+                        .withColor(TextColor.BLUE)
+                        .withFont(new FontDescription.Resource(Gadget.id("monocraft")))), Component.empty()) {
             private int totalComponents = -1;
             private int frameNumber = 11;
 
@@ -172,15 +189,33 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
 
                 List<ClientTooltipComponent> tooltip = new ArrayList<>();
 
-                tooltip.add(ClientTooltipComponent.create(
-                    Component.translatable("text.gadget.info.fps", minecraft.getFps())
+                tooltip.add(ClientTooltipComponent.create(Component
+                        .translatable("text.gadget.info.fps", Component
+                                .literal(String.valueOf(minecraft.getFps()))
+                                .withColor(TextColor.WHITE))
+                        .withColor(TextColor.GRAY)
                         .getVisualOrderText()));
 
-                tooltip.add(ClientTooltipComponent.create(Component.translatable("text.gadget.info.total_components", totalComponents).getVisualOrderText()));
+                tooltip.add(ClientTooltipComponent.create(Component
+                        .translatable("text.gadget.info.total_components", Component
+                                .literal(String.valueOf(totalComponents))
+                                .withColor(TextColor.WHITE))
+                        .withColor(TextColor.GRAY)
+                        .getVisualOrderText()));
 
-                tooltip.add(ClientTooltipComponent.create(Component.translatable("text.gadget.info.total_packets", reader.packets().size()).getVisualOrderText()));
+                tooltip.add(ClientTooltipComponent.create(Component
+                        .translatable("text.gadget.info.total_packets", Component
+                                .literal(String.valueOf(reader.packets().size()))
+                                .withColor(TextColor.WHITE))
+                        .withColor(TextColor.GRAY)
+                        .getVisualOrderText()));
 
-                tooltip.add(ClientTooltipComponent.create(Component.translatable("text.gadget.info.packets_on_screen", main.children().size()).getVisualOrderText()));
+                tooltip.add(ClientTooltipComponent.create(Component
+                        .translatable("text.gadget.info.packets_on_screen", Component
+                                .literal(String.valueOf(main.children().size()))
+                                .withColor(TextColor.WHITE))
+                        .withColor(TextColor.GRAY)
+                        .getVisualOrderText()));
 
                 ctx.drawTooltip(minecraft.font, mouseX, mouseY, tooltip);
             }
@@ -188,7 +223,11 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
 
         sidebar.layout().child(infoButton);
 
-        sidebar.button("text.gadget.stats", (mouseX, mouseY) -> {
+        sidebar.button(Component
+                .translatable("text.gadget.stats")
+                .withStyle(Style.EMPTY
+                        .withColor(TextColor.YELLOW)
+                        .withFont(new FontDescription.Resource(Gadget.id("monocraft")))), Component.translatable("text.gadget.stats.tooltip"), (mouseX, mouseY) -> {
             ProgressToast toast = ProgressToast.create(Component.translatable("message.gadget.loading_dump_stats"));
 
             toast.follow(
@@ -201,7 +240,11 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
                 true);
         });
 
-        sidebar.button("text.gadget.export_button", (mouseX, mouseY) -> openExportModal());
+        sidebar.button(Component
+                .translatable("text.gadget.export_button")
+                .withStyle(Style.EMPTY
+                        .withColor(0x8A2BE2)
+                        .withFont(new FontDescription.Resource(Gadget.id("monocraft")))), Component.translatable("text.gadget.export_button.tooltip"), (mouseX, mouseY) -> openExportModal());
 
         rootComponent.child(sidebar.layout());
 
@@ -277,7 +320,8 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
             .surface(Surface.DARK_PANEL)
             .padding(Insets.of(8));
 
-        exportModal.child(UIComponents.label(Component.translatable("text.gadget.export.packet_dump"))
+        exportModal.child(UIComponents
+                .label(Component.translatable("text.gadget.export.packet_dump").withStyle(ChatFormatting.BOLD))
             .margins(Insets.bottom(4)));
 
         SaveFilePathComponent savePath = new SaveFilePathComponent(
@@ -286,7 +330,9 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
             .pattern("*.txt")
             .filterDescription("Plain Text file");
 
-        LabelComponent progressLabel = UIComponents.label(Component.translatable("text.gadget.export.gather_progress", 0));
+        LabelComponent progressLabel = UIComponents.label(Component
+                .translatable("text.gadget.export.gather_progress", 0)
+                .withColor(TextColor.GRAY));
         Observable<Integer> count = Observable.of(0);
 
         ReactiveUtils.throttle(count, TimeUnit.MILLISECONDS.toNanos(100), minecraft)
@@ -315,7 +361,9 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
         button.active(false);
         collected.whenCompleteAsync((r, t) -> {
             if (t != null) {
-                exportModal.child(exportModal.children().size() - 1, UIComponents.label(Component.translatable("text.gadget.export.error")));
+                exportModal.child(exportModal.children().size() - 1, UIComponents.label(Component
+                        .translatable("text.gadget.export.error")
+                        .withColor(TextColor.RED)));
                 Gadget.LOGGER.error("Error occured while gathering packets for export", t);
             } else {
                 button.active(true);
@@ -336,7 +384,7 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
         }
 
         if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
-            for (io.wispforest.owo.ui.core.UIComponent rootChild : uiAdapter.rootComponent.children()) {
+            for (UIComponent rootChild : uiAdapter.rootComponent.children()) {
                 if (rootChild instanceof OverlayContainer<?> overlay && overlay.closeOnClick()) {
                     overlay.remove();
                     return true;
@@ -355,7 +403,7 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
         CancellationToken token = currentSearchToken.token();
 
         CompletableFuture.supplyAsync(() -> {
-            List<io.wispforest.owo.ui.core.UIComponent> neededComponents = new ArrayList<>();
+                    List<UIComponent> neededComponents = new ArrayList<>();
 
             for (var packet : reader.collectFor(searchText, time, 300, unused -> {}, token)) {
                 token.throwIfCancelled();

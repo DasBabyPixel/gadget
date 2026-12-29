@@ -1,13 +1,13 @@
 package io.wispforest.gadget.dump.read.unwrapped;
 
 import io.wispforest.gadget.client.field.FieldDataIsland;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
 import io.wispforest.gadget.field.DefaultFieldDataHolder;
 import io.wispforest.gadget.field.LocalFieldDataSource;
 import io.wispforest.gadget.util.ErrorSink;
 import io.wispforest.gadget.util.FormattedDumper;
 import io.wispforest.gadget.util.ReflectionUtil;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.FlowLayout;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;

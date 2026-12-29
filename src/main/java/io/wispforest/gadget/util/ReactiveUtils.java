@@ -1,6 +1,6 @@
 package io.wispforest.gadget.util;
 
-import io.wispforest.owo.util.Observable;
+import io.wispforest.gadget.client.gui.framework.util.Observable;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;

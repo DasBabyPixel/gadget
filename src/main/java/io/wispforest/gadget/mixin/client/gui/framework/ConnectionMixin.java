@@ -1,0 +1,24 @@
+package io.wispforest.gadget.mixin.client.gui.framework;
+
+import io.wispforest.gadget.client.gui.framework.network.OwoClientConnectionExtension;
+import net.minecraft.network.Connection;
+import net.minecraft.resources.Identifier;
+import org.spongepowered.asm.mixin.Mixin;
+
+import java.util.Collections;
+import java.util.Set;
+
+@Mixin(Connection.class)
+public class ConnectionMixin implements OwoClientConnectionExtension {
+    private Set<Identifier> channels = Collections.emptySet();
+
+    @Override
+    public void owo$setChannelSet(Set<Identifier> channels) {
+        this.channels = channels;
+    }
+
+    @Override
+    public Set<Identifier> owo$getChannelSet() {
+        return this.channels;
+    }
+}

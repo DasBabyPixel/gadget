@@ -2,24 +2,27 @@ package io.wispforest.gadget.path;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
-import io.wispforest.endec.Endec;
+import io.netty.buffer.ByteBuf;
 import io.wispforest.gadget.util.PrettyPrinters;
 import io.wispforest.gadget.util.ReflectionUtil;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
+
 public record SimpleMapPathStepType(Function<String, Object> fromImpl, Function<Object, String> toImpl) implements MapPathStepType {
     private static final BiMap<String, SimpleMapPathStepType> REGISTRY = HashBiMap.create();
     private static final Map<Class<?>, SimpleMapPathStepType> CLASS_TO_TYPE = new HashMap<>();
 
-    public static final Endec<SimpleMapPathStepType> ENDEC = Endec.STRING.xmap(REGISTRY::get, REGISTRY.inverse()::get);
+    public static final StreamCodec<ByteBuf, SimpleMapPathStepType> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(REGISTRY::get, REGISTRY.inverse()::get);
 
     @SuppressWarnings("unchecked")
     public static <T> void register(String name, Class<T> klass, Function<String, T> fromImpl, Function<T, String> toImpl) {
@@ -60,5 +63,10 @@ public record SimpleMapPathStepType(Function<String, Object> fromImpl, Function<
     @Override
     public String toPretty(Object obj) {
         return PrettyPrinters.tryPrint(obj);
+    }
+
+    @Override
+    public Type type() {
+        return Type.SIMPLE;
     }
 }

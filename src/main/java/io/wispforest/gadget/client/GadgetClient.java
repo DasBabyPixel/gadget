@@ -2,13 +2,19 @@ package io.wispforest.gadget.client;
 
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.command.ChatLogCommand;
-import io.wispforest.gadget.client.config.GadgetConfigScreen;
 import io.wispforest.gadget.client.dump.ClientPacketDumper;
 import io.wispforest.gadget.client.dump.handler.ClientPacketHandlers;
 import io.wispforest.gadget.client.field.FieldDataScreen;
 import io.wispforest.gadget.client.field.RemoteFieldDataSource;
 import io.wispforest.gadget.client.gui.ContextMenuScreens;
 import io.wispforest.gadget.client.gui.GadgetScreen;
+import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
+import io.wispforest.gadget.client.gui.framework.ui.container.UIContainers;
+import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
+import io.wispforest.gadget.client.gui.framework.ui.core.Positioning;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.layers.Layer;
+import io.wispforest.gadget.client.gui.framework.ui.layers.Layers;
 import io.wispforest.gadget.client.log.ChatLogAppender;
 import io.wispforest.gadget.client.nbt.StackComponentDataScreen;
 import io.wispforest.gadget.client.resource.ViewResourcesScreen;
@@ -24,13 +30,6 @@ import io.wispforest.gadget.network.packet.s2c.FieldDataResponseS2CPacket;
 import io.wispforest.gadget.network.packet.s2c.OpenFieldDataScreenS2CPacket;
 import io.wispforest.gadget.network.packet.s2c.ResourceDataS2CPacket;
 import io.wispforest.gadget.network.packet.s2c.ResourceListS2CPacket;
-import io.wispforest.owo.config.ui.ConfigScreenProviders;
-import io.wispforest.owo.ui.component.UIComponents;
-import io.wispforest.owo.ui.container.UIContainers;
-import io.wispforest.owo.ui.core.Insets;
-import io.wispforest.owo.ui.core.Sizing;
-import io.wispforest.owo.ui.layers.Layer;
-import io.wispforest.owo.ui.layers.Layers;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -39,6 +38,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -48,6 +48,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -69,49 +70,43 @@ public class GadgetClient implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(DUMP_KEY);
 
         ClientPacketHandlers.init();
+        GadgetClientNetworking.init();
         ServerData.init();
         ContextMenuScreens.init();
         ChatLogAppender.init();
 
-        ConfigScreenProviders.register("gadget", GadgetConfigScreen::new);
-
-        GadgetNetworking.CHANNEL.registerClientbound(OpenFieldDataScreenS2CPacket.class, (packet, access) -> {
-            access.runtime().gui.setScreen(new FieldDataScreen(
-                packet.target(),
-                false,
-                true, packet.rootData(),
-                packet.rootChildren()
-            ));
+        GadgetNetworking.CHANNEL.registerClientbound(OpenFieldDataScreenS2CPacket.TYPE, (packet, access) -> {
+            access.runtime().gui.setScreen(new FieldDataScreen(packet.target(), false, true, packet.rootData(), packet.rootChildren()));
         });
 
-        GadgetNetworking.CHANNEL.registerClientbound(FieldDataResponseS2CPacket.class, (packet, access) -> {
-            if (access.runtime().gui.screen() instanceof FieldDataScreen gui
-                && gui.target().equals(packet.target())
-                && gui.dataSource() instanceof RemoteFieldDataSource remote) {
+        GadgetNetworking.CHANNEL.registerClientbound(FieldDataResponseS2CPacket.TYPE, (packet, access) -> {
+            if (access.runtime().gui.screen() instanceof FieldDataScreen gui && gui
+                    .target()
+                    .equals(packet.target()) && gui.dataSource() instanceof RemoteFieldDataSource remote) {
                 remote.acceptPacket(packet);
             }
         });
 
-        GadgetNetworking.CHANNEL.registerClientbound(FieldDataErrorS2CPacket.class, (packet, access) -> {
-            if (access.runtime().gui.screen() instanceof FieldDataScreen gui
-                && gui.target().equals(packet.target())
-                && gui.dataSource() instanceof RemoteFieldDataSource remote) {
+        GadgetNetworking.CHANNEL.registerClientbound(FieldDataErrorS2CPacket.TYPE, (packet, access) -> {
+            if (access.runtime().gui.screen() instanceof FieldDataScreen gui && gui
+                    .target()
+                    .equals(packet.target()) && gui.dataSource() instanceof RemoteFieldDataSource remote) {
                 remote.acceptPacket(packet);
             }
         });
 
-        GadgetNetworking.CHANNEL.registerClientbound(ResourceListS2CPacket.class, (packet, access) -> {
+        GadgetNetworking.CHANNEL.registerClientbound(ResourceListS2CPacket.TYPE, (packet, access) -> {
             var screen = new ViewResourcesScreen(access.runtime().gui.screen(), packet.resources());
 
-            screen.resRequester(
-                (id, idx) -> GadgetNetworking.CHANNEL.clientHandle().send(new RequestResourceC2SPacket(id, idx)));
+            screen.resRequester((id, idx) -> GadgetNetworking.CHANNEL
+                    .clientHandle()
+                    .send(new RequestResourceC2SPacket(id, idx)));
 
             access.runtime().gui.setScreen(screen);
         });
 
-        GadgetNetworking.CHANNEL.registerClientbound(ResourceDataS2CPacket.class, (packet, access) -> {
-            if (!(access.runtime().gui.screen() instanceof ViewResourcesScreen screen))
-                return;
+        GadgetNetworking.CHANNEL.registerClientbound(ResourceDataS2CPacket.TYPE, (packet, access) -> {
+            if (!(access.runtime().gui.screen() instanceof ViewResourcesScreen screen)) return;
 
             screen.openFile(packet.id(), () -> new ByteArrayInputStream(packet.data()));
         });
@@ -121,8 +116,7 @@ public class GadgetClient implements ClientModInitializer {
 
             InspectionTarget target;
 
-            if (!client.options.getCameraType().isFirstPerson()
-             && client.player != null) {
+            if (!client.options.getCameraType().isFirstPerson() && client.player != null) {
                 target = new EntityTarget(client.player.getId());
             } else {
                 Entity camera = client.getCameraEntity();
@@ -135,27 +129,19 @@ public class GadgetClient implements ClientModInitializer {
                 if (hitResult instanceof EntityHitResult ehr) {
                     target = new EntityTarget(ehr.getEntity().getId());
                 } else {
-                    BlockPos blockPos = hitResult instanceof BlockHitResult blockHitResult
-                        ? blockHitResult.getBlockPos()
-                        : BlockPos.containing(hitResult.getLocation());
+                    BlockPos blockPos = hitResult instanceof BlockHitResult blockHitResult ? blockHitResult.getBlockPos() : BlockPos.containing(hitResult.getLocation());
 
                     target = new BlockEntityTarget(blockPos);
                 }
             }
 
-            if (!GadgetNetworking.CHANNEL.canSendToServer()) {
+            if (!GadgetNetworking.CHANNEL.clientHandle().canSend(OpenFieldDataScreenC2SPacket.TYPE)) {
                 if (target.resolve(client.level) == null) {
                     client.player.sendSystemMessage(Component.translatable("message.gadget.fail.notfound"));
                     return;
                 }
 
-                client.gui.setScreen(new FieldDataScreen(
-                    target,
-                    true,
-                    false,
-                    null,
-                    null
-                ));
+                client.gui.setScreen(new FieldDataScreen(target, true, false, null, null));
             } else {
                 GadgetNetworking.CHANNEL.clientHandle().send(new OpenFieldDataScreenC2SPacket(target));
             }
@@ -171,28 +157,53 @@ public class GadgetClient implements ClientModInitializer {
             }
         });
 
-        List<String> alignToButtons = List.of(
-            "menu.multiplayer",
-            "menu.shareToLan",
-            "menu.playerReporting"
-        );
+        List<String> alignToButtons = List.of("menu.multiplayer", "menu.shareToLan", "menu.playerReporting");
 
         Layers.add(UIContainers::verticalFlow, instance -> {
             if (!Gadget.CONFIG.menuButtonEnabled()) return;
 
-            instance.adapter.rootComponent.child(
-                    UIComponents.button(
-                    Component.translatable("text.gadget.menu_button"),
-                    button -> Minecraft.getInstance().gui.setScreen(new GadgetScreen(instance.screen))
-                ).<Button>configure(button -> {
-                    button.margins(Insets.left(4)).sizing(Sizing.fixed(20));
-                    instance.alignComponentToWidget(widget -> {
-                        if (!(widget instanceof Button daButton)) return false;
-                        return daButton.getMessage().getContents() instanceof TranslatableContents translatable
-                            && alignToButtons.contains(translatable.getKey());
-                    }, Layer.Instance.AnchorSide.RIGHT, 0, button);
-                })
-            );
+            instance.adapter.rootComponent.child(UIComponents
+                    .button(Component
+                            .translatable("text.gadget.menu_button")
+                            .withStyle(ChatFormatting.BOLD)
+                            .withColor(TextColor.fromRgb(0x0096FF)), _ -> Minecraft.getInstance().gui.setScreen(new GadgetScreen(instance.screen)))
+                    .<Button>configure(button -> {
+                        button.margins(Insets.left(4)).sizing(Sizing.fixed(20));
+//                        instance.alignComponentToWidget(widget -> {
+//                            if (!(widget instanceof Button daButton)) return false;
+//                            return daButton
+//                                    .getMessage()
+//                                    .getContents() instanceof TranslatableContents translatable && alignToButtons.contains(translatable.getKey());
+//                        }, Layer.Instance.AnchorSide.RIGHT, 0, button);
+                        instance.addLayoutUpdater(() -> {
+                            var anchor = instance.queryWidget(widget -> {
+                                if (!(widget instanceof Button daButton)) return false;
+                                return daButton
+                                        .getMessage()
+                                        .getContents() instanceof TranslatableContents translatable && alignToButtons.contains(translatable.getKey());
+                            });
+
+                            if (anchor == null) {
+                                button.positioning(Positioning.absolute(0, 0));
+                                return;
+                            }
+
+                            int x = anchor.getX() + anchor.getWidth();
+                            int y = anchor.getY();
+                            while (true) {
+                                int candidateX = x + 4; // left margin
+                                var occupied = instance.queryWidget(widget -> widget.visible && widget.getX() < candidateX + 20 && widget.getX() + widget.getWidth() > candidateX && widget.getY() < y + 20 && widget.getY() + widget.getHeight() > y);
+                                if (occupied == null) break;
+                                x = occupied.getX() + occupied.getWidth();
+                            }
+
+                            if (x + 4 + 20 > instance.screen.width) {
+                                button.positioning(Positioning.absolute(0, 0));
+                            } else {
+                                button.positioning(Positioning.absolute(x, y));
+                            }
+                        });
+                    }));
         }, TitleScreen.class, PauseScreen.class);
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
@@ -200,10 +211,12 @@ public class GadgetClient implements ClientModInitializer {
                 ScreenKeyboardEvents.allowKeyPress(screen).register((screen1, input) -> {
                     if (!INSPECT_KEY.matches(input)) return true;
 
-                    double mouseX = client.mouseHandler.xpos()
-                        * (double)client.getWindow().getGuiScaledWidth() / (double)client.getWindow().getScreenWidth();
-                    double mouseY = client.mouseHandler.ypos()
-                        * (double)client.getWindow().getGuiScaledHeight() / (double)client.getWindow().getScreenHeight();
+                    double mouseX = client.mouseHandler.xpos() * (double) client
+                            .getWindow()
+                            .getGuiScaledWidth() / (double) client.getWindow().getScreenWidth();
+                    double mouseY = client.mouseHandler.ypos() * (double) client
+                            .getWindow()
+                            .getGuiScaledHeight() / (double) client.getWindow().getScreenHeight();
                     var slot = ((AbstractContainerScreenAccessor) handled).callGetHoveredSlot(mouseX, mouseY);
 
                     if (slot == null) return true;
@@ -220,12 +233,16 @@ public class GadgetClient implements ClientModInitializer {
             ChatLogCommand.register(dispatcher);
         });
 
-        for (EntrypointContainer<GadgetClientEntrypoint> container : FabricLoader.getInstance().getEntrypointContainers(GadgetClientEntrypoint.KEY, GadgetClientEntrypoint.class)) {
+        for (EntrypointContainer<GadgetClientEntrypoint> container : FabricLoader
+                .getInstance()
+                .getEntrypointContainers(GadgetClientEntrypoint.KEY, GadgetClientEntrypoint.class)) {
             try {
                 container.getEntrypoint().onGadgetClientInit();
             } catch (Exception e) {
-                Gadget.LOGGER.error("{}'s `gadget:client_init` entrypoint handler threw an exception",
-                    container.getProvider().getMetadata().getId(), e);
+                Gadget.LOGGER.error("{}'s `gadget:client_init` entrypoint handler threw an exception", container
+                        .getProvider()
+                        .getMetadata()
+                        .getId(), e);
             }
         }
     }
@@ -236,17 +253,10 @@ public class GadgetClient implements ClientModInitializer {
         var blockTarget = entity.pick(5, tickDelta, false);
 
         var maxReach = entity.getViewVector(tickDelta).scale(5);
-        var entityTarget = ProjectileUtil.getEntityHitResult(
-            entity,
-            entity.getEyePosition(),
-            entity.getEyePosition().add(maxReach),
-            entity.getBoundingBox().expandTowards(maxReach),
-            candidate -> true,
-            5 * 5
-        );
+        var entityTarget = ProjectileUtil.getEntityHitResult(entity, entity.getEyePosition(), entity
+                .getEyePosition()
+                .add(maxReach), entity.getBoundingBox().expandTowards(maxReach), candidate -> true, 5 * 5);
 
-        return entityTarget != null && entityTarget.distanceTo(entity) < blockTarget.distanceTo(entity)
-            ? entityTarget
-            : blockTarget;
+        return entityTarget != null && entityTarget.distanceTo(entity) < blockTarget.distanceTo(entity) ? entityTarget : blockTarget;
     }
 }
