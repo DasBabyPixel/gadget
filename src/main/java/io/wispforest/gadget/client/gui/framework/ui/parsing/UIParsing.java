@@ -4,7 +4,6 @@ import io.wispforest.gadget.client.gui.framework.ui.component.BlockComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.ButtonComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.ColorPickerComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.DiscreteSliderComponent;
-import io.wispforest.gadget.client.gui.framework.ui.component.EntityComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.SlimSliderComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.SmallCheckboxComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.SpacerComponent;
@@ -324,7 +323,6 @@ public class UIParsing {
         registerFactory("texture", TextureComponent::parse);
 
         // Game Objects
-        registerFactory("entity", EntityComponent::parse);
         registerFactory("item", element -> UIComponents.item(ItemStack.EMPTY));
         registerFactory("block", BlockComponent::parse);
 

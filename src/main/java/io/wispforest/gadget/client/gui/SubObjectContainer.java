@@ -1,9 +1,6 @@
 package io.wispforest.gadget.client.gui;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Consumer;
-
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
 import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
 import io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle;
@@ -14,7 +11,10 @@ import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
 import io.wispforest.gadget.client.gui.framework.ui.core.UIComponent;
 import io.wispforest.gadget.client.gui.framework.ui.util.UISounds;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
 // Copied from owo-ui's CollapsibleContainer
 public class SubObjectContainer extends FlowLayout {
@@ -90,7 +90,7 @@ public class SubObjectContainer extends FlowLayout {
 
     @Override
     public boolean onKeyPress(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_SPACE || input.key() == GLFW.GLFW_KEY_ENTER || input.key() == GLFW.GLFW_KEY_KP_ENTER) {
+        if (input.key() == InputConstants.KEY_SPACE || input.key() == InputConstants.KEY_RETURN || input.key() == InputConstants.KEY_NUMPADENTER) {
             this.toggleExpansion();
 
             super.onKeyPress(input);

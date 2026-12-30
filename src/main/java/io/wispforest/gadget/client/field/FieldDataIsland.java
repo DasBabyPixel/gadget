@@ -1,5 +1,6 @@
 package io.wispforest.gadget.client.field;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.GuiUtil;
 import io.wispforest.gadget.client.gui.SubObjectContainer;
@@ -12,23 +13,27 @@ import io.wispforest.gadget.client.gui.search.SearchAnchorComponent;
 import io.wispforest.gadget.client.nbt.KeyAdderWidget;
 import io.wispforest.gadget.client.nbt.NbtDataIsland;
 import io.wispforest.gadget.client.nbt.NbtPath;
-import io.wispforest.gadget.desc.*;
+import io.wispforest.gadget.desc.BytesFieldObject;
+import io.wispforest.gadget.desc.ComplexFieldObject;
+import io.wispforest.gadget.desc.ErrorFieldObject;
+import io.wispforest.gadget.desc.NbtCompoundFieldObject;
+import io.wispforest.gadget.desc.PrimitiveFieldObject;
 import io.wispforest.gadget.field.FieldDataHolder;
 import io.wispforest.gadget.field.FieldDataSource;
 import io.wispforest.gadget.network.FieldData;
 import io.wispforest.gadget.path.FieldPathStep;
 import io.wispforest.gadget.path.ObjectPath;
 import io.wispforest.gadget.path.PathStep;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.function.Consumer;
 
 public class FieldDataIsland extends FieldDataHolder<ClientFieldDataNode> {
     private final FlowLayout mainContainer;
@@ -178,7 +183,7 @@ public class FieldDataIsland extends FieldDataHolder<ClientFieldDataNode> {
 
             if (path.last() instanceof FieldPathStep step) {
                 rowLabel.mouseDown().subscribe((click, doubled) -> {
-                    if (click.button() != GLFW.GLFW_MOUSE_BUTTON_RIGHT) return false;
+                    if (click.button() != InputConstants.MOUSE_BUTTON_RIGHT) return false;
 
                     GuiUtil.contextMenu(rowLabel, click.x(), click.y())
                         .button(Component.translatable("text.gadget.hide_field"), unused -> {

@@ -1,9 +1,7 @@
 package io.wispforest.gadget.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.client.DialogUtil;
-import java.util.ArrayList;
-import java.util.List;
-
 import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
 import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
@@ -14,7 +12,9 @@ import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
 import io.wispforest.gadget.client.gui.framework.util.Observable;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SaveFilePathComponent extends FlowLayout {
     private final String title;
@@ -80,21 +80,12 @@ public class SaveFilePathComponent extends FlowLayout {
 
     @Override
     public boolean onMouseDown(MouseButtonEvent click, boolean doubled) {
-        if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            Thread thread = new Thread(() -> {
-                String selected = DialogUtil.saveFileDialog(
-                    title,
-                    path.get(),
-                    patterns.isEmpty() ? null : patterns,
-                    filterDescription
-                );
-
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            DialogUtil.saveFileDialog(title, path.get(), patterns.isEmpty() ? null : patterns, filterDescription, selected -> {
                 if (selected != null) {
                     this.path.set(selected);
                 }
-            }, "Save File Dialog Thread for " + this);
-
-            thread.start();
+            });
 
             return true;
         }

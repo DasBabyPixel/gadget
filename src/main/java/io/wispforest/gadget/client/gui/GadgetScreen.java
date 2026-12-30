@@ -1,5 +1,6 @@
 package io.wispforest.gadget.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.DialogUtil;
 import io.wispforest.gadget.client.GadgetClientNetworking;
@@ -21,7 +22,6 @@ import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
 import io.wispforest.gadget.client.gui.framework.ui.core.VerticalAlignment;
 import io.wispforest.gadget.client.resource.ViewClassesScreen;
 import io.wispforest.gadget.client.resource.ViewResourcesScreen;
-import io.wispforest.gadget.network.GadgetNetworking;
 import io.wispforest.gadget.network.packet.c2s.ListResourcesC2SPacket;
 import io.wispforest.gadget.util.FileUtil;
 import io.wispforest.gadget.util.NumberUtil;
@@ -32,7 +32,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -74,11 +73,9 @@ public class GadgetScreen extends BaseOwoScreen<FlowLayout> {
 
         openOther.margins(Insets.bottom(4));
         GuiUtil.semiButton(openOther, () -> {
-            String path = DialogUtil.openFileDialog("Open other dump", null, List.of("*.dump"), "gadget network dumps", false);
-
-            if (path != null) {
-                OpenDumpScreen.openWithProgress(this, Path.of(path));
-            }
+            DialogUtil.openFileDialog("Open other dump", null, List.of("*.dump"), "gadget network dumps", false, path -> {
+                if (path != null) OpenDumpScreen.openWithProgress(this, Path.of(path));
+            });
         });
 
         main.child(openOther);
@@ -170,7 +167,7 @@ public class GadgetScreen extends BaseOwoScreen<FlowLayout> {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_LEFT_SHIFT || input.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+        if (input.key() == InputConstants.KEY_LSHIFT || input.key() == InputConstants.KEY_RSHIFT) {
             inspectClasses.text(Component
                     .translatable("text.gadget.inspect_all_classes")
                     .withStyle(ChatFormatting.UNDERLINE));
@@ -181,7 +178,7 @@ public class GadgetScreen extends BaseOwoScreen<FlowLayout> {
 
     @Override
     public boolean keyReleased(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_LEFT_SHIFT || input.key() == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+        if (input.key() == InputConstants.KEY_LSHIFT || input.key() == InputConstants.KEY_RSHIFT) {
             inspectClasses.text(Component
                     .translatable("text.gadget.inspect_exported_classes")
                     .withStyle(ChatFormatting.UNDERLINE));

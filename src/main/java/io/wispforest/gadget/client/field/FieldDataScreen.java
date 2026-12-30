@@ -1,6 +1,7 @@
 package io.wispforest.gadget.client.field;
 
 import com.google.gson.stream.JsonWriter;
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.client.gui.EventEaterWrapper;
 import io.wispforest.gadget.client.gui.SaveFilePathComponent;
 import io.wispforest.gadget.client.gui.SidebarBuilder;
@@ -38,7 +39,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.BufferedOutputStream;
 import java.io.BufferedWriter;
@@ -146,7 +146,7 @@ public class FieldDataScreen extends BaseOwoScreen<FlowLayout> {
             .child(search
                 .positioning(Positioning.relative(0, 100)));
         verticalFlowLayout.keyPress().subscribe((input) -> {
-            if (input.key() != GLFW.GLFW_KEY_F || !input.hasControlDown())
+            if (input.key() != InputConstants.KEY_F || !input.hasControlDown())
                 return false;
 
             uiAdapter.rootComponent.focusHandler().focus(search.searchBox(), UIComponent.FocusSource.MOUSE_CLICK
@@ -253,7 +253,7 @@ public class FieldDataScreen extends BaseOwoScreen<FlowLayout> {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_E && input.hasControlDown()) {
+        if (input.key() == InputConstants.KEY_E && input.hasControlDown()) {
             openExportModal();
 
             return true;

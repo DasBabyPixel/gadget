@@ -1,7 +1,13 @@
 package io.wispforest.gadget.client.dump;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.Gadget;
-import io.wispforest.gadget.client.gui.*;
+import io.wispforest.gadget.client.gui.BasedSliderComponent;
+import io.wispforest.gadget.client.gui.BasedVerticalFlowLayout;
+import io.wispforest.gadget.client.gui.EventEaterWrapper;
+import io.wispforest.gadget.client.gui.NotificationToast;
+import io.wispforest.gadget.client.gui.SaveFilePathComponent;
+import io.wispforest.gadget.client.gui.SidebarBuilder;
 import io.wispforest.gadget.client.gui.framework.ui.base.BaseOwoScreen;
 import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.TextBoxComponent;
@@ -22,7 +28,26 @@ import io.wispforest.gadget.client.gui.framework.ui.core.VerticalAlignment;
 import io.wispforest.gadget.client.gui.framework.util.Observable;
 import io.wispforest.gadget.dump.read.DumpedPacket;
 import io.wispforest.gadget.dump.read.PacketDumpReader;
-import io.wispforest.gadget.util.*;
+import io.wispforest.gadget.util.CancellationToken;
+import io.wispforest.gadget.util.CancellationTokenSource;
+import io.wispforest.gadget.util.FormattedDumper;
+import io.wispforest.gadget.util.ProgressToast;
+import io.wispforest.gadget.util.ReactiveUtils;
+import io.wispforest.gadget.util.TimeUtil;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.util.Mth;
+import org.apache.commons.lang3.mutable.MutableInt;
+import org.apache.commons.lang3.mutable.MutableLong;
+import org.jetbrains.annotations.NotNull;
+
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -34,23 +59,6 @@ import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
-import org.apache.commons.lang3.mutable.MutableInt;
-import org.apache.commons.lang3.mutable.MutableLong;
-import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 
 public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
     private final Screen parent;
@@ -131,7 +139,7 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
         searchBox.setMaxLength(1000);
 
         rootComponent.keyPress().subscribe((input) -> {
-            if (input.key() != GLFW.GLFW_KEY_F || !input.hasControlDown())
+            if (input.key() != InputConstants.KEY_F || !input.hasControlDown())
                 return false;
 
             uiAdapter.owo$renderState().rootComponent.focusHandler().focus(searchBox, UIComponent.FocusSource.MOUSE_CLICK
@@ -377,13 +385,13 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_E && input.hasControlDown()) {
+        if (input.key() == InputConstants.KEY_E && input.hasControlDown()) {
             openExportModal();
 
             return true;
         }
 
-        if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (input.key() == InputConstants.KEY_ESCAPE) {
             for (UIComponent rootChild : uiAdapter.rootComponent.children()) {
                 if (rootChild instanceof OverlayContainer<?> overlay && overlay.closeOnClick()) {
                     overlay.remove();

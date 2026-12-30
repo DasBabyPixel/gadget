@@ -1,6 +1,7 @@
 package io.wispforest.gadget.client.gui.framework.ui.parsing;
 
 import io.wispforest.gadget.Gadget;
+import io.wispforest.gadget.client.DialogUtil;
 import io.wispforest.gadget.client.gui.framework.ui.base.BaseUIModelScreen;
 import io.wispforest.gadget.client.gui.framework.ui.component.ButtonComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
@@ -10,12 +11,9 @@ import io.wispforest.gadget.client.gui.framework.ui.util.UISounds;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
 import java.nio.file.Path;
-import java.util.concurrent.CompletableFuture;
 
 public class ConfigureHotReloadScreen extends BaseUIModelScreen<FlowLayout> implements CommandOpenedScreen {
 
@@ -43,10 +41,8 @@ public class ConfigureHotReloadScreen extends BaseUIModelScreen<FlowLayout> impl
         this.updateFileNameLabel();
 
         rootComponent.childById(ButtonComponent.class, "choose-button").onPress(button -> {
-            CompletableFuture.runAsync(() -> {
-                var newPath = TinyFileDialogs.tinyfd_openFileDialog("Choose UI Model source", null, null, null, false);
+            DialogUtil.openFileDialog("Choose UI Model source", null, null, null, false, newPath -> {
                 if (newPath != null) this.reloadLocation = Path.of(newPath);
-            }, Util.backgroundExecutor()).whenComplete((unused, throwable) -> {
                 this.updateFileNameLabel();
             });
         });

@@ -4,11 +4,6 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DynamicOps;
 import io.netty.buffer.ByteBuf;
 import io.wispforest.gadget.mixin.TagNetworkSerializationAccessor;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistrySynchronization;
@@ -21,6 +16,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagNetworkSerialization;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 public record GadgetDynamicRegistriesPacket(
     Map<ResourceKey<? extends Registry<?>>, List<RegistrySynchronization.PackedRegistryEntry>> elements,
     Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> tags
@@ -30,10 +31,7 @@ public record GadgetDynamicRegistriesPacket(
     private static final StreamCodec<ByteBuf, ResourceKey<? extends Registry<?>>> REGISTRY_KEY_CODEC = Identifier.STREAM_CODEC
         .map(ResourceKey::createRegistryKey, ResourceKey::identifier);
 
-    private static final StreamCodec<FriendlyByteBuf, TagNetworkSerialization.NetworkPayload> TAG_SERIALIZED_CODEC = StreamCodec.ofMember(
-        TagNetworkSerialization.NetworkPayload::write,
-        TagNetworkSerialization.NetworkPayload::read
-    );
+    private static final StreamCodec<ByteBuf, TagNetworkSerialization.NetworkPayload> TAG_SERIALIZED_CODEC = TagNetworkSerialization.NetworkPayload.STREAM_CODEC;
 
     public static final StreamCodec<FriendlyByteBuf, GadgetDynamicRegistriesPacket> CODEC = StreamCodec.composite(
         ByteBufCodecs.map(

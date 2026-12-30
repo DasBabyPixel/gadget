@@ -6,7 +6,7 @@ import io.wispforest.gadget.Gadget;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,12 +26,12 @@ public abstract class KeyboardHandlerMixin {
 
         if (original) return true;
         if (!Gadget.CONFIG.debugKeysInScreens()) return false;
-        if (!InputConstants.isKeyDown(minecraft.getWindow(), GLFW.GLFW_KEY_F3)) return false;
+        if (!InputConstants.isKeyDown(InputConstants.KEY_F3)) return false;
 
         return ((KeyboardHandlerMixin)(Object) minecraft.keyboardHandler).handleDebugKeys(event);
     }
 
-    @Inject(method = "handleDebugKeys", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;player:Lnet/minecraft/client/player/LocalPlayer;"), cancellable = true)
+    @Inject(method = "handleDebugKeys", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;player:Lnet/minecraft/client/player/LocalPlayer;", opcode = Opcodes.GETFIELD), cancellable = true)
     private void leaveIfPlayer(KeyEvent keyEvent, CallbackInfoReturnable<Boolean> cir) {
         if (minecraft.player == null)
             cir.setReturnValue(false);

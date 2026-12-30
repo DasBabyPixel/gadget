@@ -137,10 +137,6 @@ public record Color(float red, float green, float blue, float alpha) implements 
                 : String.format("#%06X", this.rgb());
     }
 
-    public io.wispforest.gadget.client.gui.framework.braid.core.Color toBraid() {
-        return io.wispforest.gadget.client.gui.framework.braid.core.Color.values(this.red, this.green, this.blue, this.alpha);
-    }
-
     @Override
     public Color interpolate(Color next, float delta) {
         return new Color(

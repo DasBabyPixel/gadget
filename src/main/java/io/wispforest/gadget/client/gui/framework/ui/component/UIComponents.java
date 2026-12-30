@@ -64,14 +64,6 @@ public final class UIComponents {
     // Default Components
     // ------------------
 
-    public static <E extends Entity> EntityComponent<E> entity(Sizing sizing, EntityType<E> type, @Nullable CompoundTag nbt) {
-        return new EntityComponent<>(sizing, type, nbt);
-    }
-
-    public static <E extends Entity> EntityComponent<E> entity(Sizing sizing, E entity) {
-        return new EntityComponent<>(sizing, entity);
-    }
-
     public static ItemComponent item(ItemStack item) {
         return new ItemComponent(item);
     }

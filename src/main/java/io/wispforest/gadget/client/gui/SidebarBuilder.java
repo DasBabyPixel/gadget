@@ -1,5 +1,6 @@
 package io.wispforest.gadget.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
 import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
@@ -14,7 +15,6 @@ import io.wispforest.gadget.client.gui.framework.ui.core.VerticalAlignment;
 import io.wispforest.gadget.client.gui.framework.ui.util.UISounds;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 public class SidebarBuilder {
     private final FlowLayout layout = UIContainers.verticalFlow(Sizing.content(), Sizing.content());
@@ -37,7 +37,7 @@ public class SidebarBuilder {
         Button button = new Button(icon, tooltip);
 
         button.mouseDown().subscribe((click, doubled) -> {
-            if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return false;
+            if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
             UISounds.playInteractionSound();
 

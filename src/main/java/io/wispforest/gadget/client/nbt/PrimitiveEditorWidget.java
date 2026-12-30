@@ -1,9 +1,8 @@
 package io.wispforest.gadget.client.nbt;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.client.gui.GuiUtil;
 import io.wispforest.gadget.client.gui.TabTextBoxComponent;
-import java.util.function.Function;
-
 import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.TextBoxComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
@@ -14,7 +13,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+
+import java.util.function.Function;
 
 public class PrimitiveEditorWidget extends FlowLayout {
     private final NbtDataIsland island;
@@ -51,7 +51,7 @@ public class PrimitiveEditorWidget extends FlowLayout {
     }
 
     private boolean editFieldKeyPressed(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_ENTER) {
+        if (input.key() == InputConstants.KEY_RETURN) {
             UISounds.playButtonSound();
 
             path.set(island.data, parser.apply(editField.getValue()));

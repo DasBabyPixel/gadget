@@ -1,5 +1,6 @@
 package io.wispforest.gadget.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.framework.ui.component.DropdownComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
@@ -19,7 +20,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import org.apache.commons.lang3.StringUtils;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +44,7 @@ public final class GuiUtil {
         label.cursorStyle(CursorStyle.HAND);
 
         label.mouseDown().subscribe((click, doubled) -> {
-            if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return false;
+            if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
             UISounds.playButtonSound();
             onPressed.run();
@@ -58,7 +58,7 @@ public final class GuiUtil {
         label.cursorStyle(CursorStyle.HAND);
 
         label.mouseDown().subscribe((click, doubled) -> {
-            if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return false;
+            if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
             UISounds.playButtonSound();
             onPressed.accept(click.x(), click.y());

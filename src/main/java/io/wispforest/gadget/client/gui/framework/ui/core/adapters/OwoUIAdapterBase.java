@@ -1,5 +1,6 @@
 package io.wispforest.gadget.client.gui.framework.ui.core.adapters;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.framework.renderdoc.RenderDoc;
 import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIGraphics;
@@ -21,7 +22,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 
@@ -154,7 +154,8 @@ public interface OwoUIAdapterBase<R extends ParentUIComponent> extends GuiEventL
         if (input.isCycleFocus()) {
             return false;
         }
-        if (Gadget.DEBUG && input.key() == GLFW.GLFW_KEY_LEFT_SHIFT) {
+
+        if (Gadget.DEBUG && input.key() == InputConstants.KEY_LSHIFT) {
             if (input.hasControlDown()) {
                 state.toggleInspector();
             } else if (input.hasAltDown()) {
@@ -162,7 +163,7 @@ public interface OwoUIAdapterBase<R extends ParentUIComponent> extends GuiEventL
             }
         }
 
-        if (Gadget.DEBUG && input.key() == GLFW.GLFW_KEY_R && RenderDoc.isAvailable()) {
+        if (Gadget.DEBUG && input.key() == InputConstants.KEY_R && RenderDoc.isAvailable()) {
             if (input.hasAltDown() && input.hasControlDown()) {
                 state.captureFrame = true;
             }

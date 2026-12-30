@@ -4,8 +4,7 @@
 package io.wispforest.gadget.client.gui.search;
 
 import blue.endless.jankson.annotation.Nullable;
-import java.util.*;
-
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.TextBoxComponent;
@@ -20,8 +19,12 @@ import io.wispforest.gadget.client.gui.framework.ui.core.Surface;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
 
 public class SearchGui extends FlowLayout {
     private final ScrollContainer<?> scroll;
@@ -69,7 +72,7 @@ public class SearchGui extends FlowLayout {
         });
 
         searchBox.keyPress().subscribe((input) -> {
-            if (input.key() != GLFW.GLFW_KEY_ENTER) return false;
+            if (input.key() != InputConstants.KEY_RETURN) return false;
 
             var query = searchBox.getValue().toLowerCase(Locale.ROOT);
             if (query.isBlank()) return false;

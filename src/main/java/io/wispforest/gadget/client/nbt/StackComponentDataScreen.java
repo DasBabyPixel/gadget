@@ -1,5 +1,6 @@
 package io.wispforest.gadget.client.nbt;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.DataResult;
 import io.wispforest.gadget.client.ServerData;
 import io.wispforest.gadget.client.gui.SidebarBuilder;
@@ -21,7 +22,6 @@ import io.wispforest.gadget.client.gui.framework.ui.util.UISounds;
 import io.wispforest.gadget.client.gui.framework.util.Observable;
 import io.wispforest.gadget.network.GadgetNetworking;
 import io.wispforest.gadget.network.packet.c2s.ReplaceStackC2SPacket;
-import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -34,7 +34,8 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+
+import java.util.function.Consumer;
 
 public class StackComponentDataScreen extends BaseOwoScreen<FlowLayout> {
     private final NbtDataIsland island;
@@ -132,7 +133,7 @@ public class StackComponentDataScreen extends BaseOwoScreen<FlowLayout> {
                 () -> addButton.surface(Surface.BLANK));
 
             addButton.mouseDown().subscribe((click, doubled) -> {
-                if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return false;
+                if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
                 UISounds.playInteractionSound();
 

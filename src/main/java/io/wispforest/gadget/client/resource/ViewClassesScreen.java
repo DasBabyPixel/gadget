@@ -27,7 +27,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -70,7 +69,7 @@ public class ViewClassesScreen extends BaseOwoScreen<FlowLayout> {
     public static void openWithProgress(Screen parent) {
         ProgressToast toast = ProgressToast.create(Component.translatable("message.gadget.loading_classes"));
         Minecraft client = Minecraft.getInstance();
-        boolean showAll = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT);
+        boolean showAll = InputConstants.isKeyDown(InputConstants.KEY_LSHIFT);
 
         toast.follow(
             QuiltflowerManager.ensureInstalled(toast)
@@ -143,23 +142,19 @@ public class ViewClassesScreen extends BaseOwoScreen<FlowLayout> {
 
     @Override
     public boolean keyPressed(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_S && input.hasControlDown()) {
+        if (input.key() == InputConstants.KEY_S && input.hasControlDown()) {
             if (currentFileContents == null) return false;
 
-            String path = DialogUtil.saveFileDialog(
-                "Save as .java",
-                currentFileName.replace(".class", ".java"),
-                List.of("*.java"),
-                "Java source files"
-            );
-
-            if (path != null) {
-                try {
-                    Files.writeString(Path.of(path), currentFileContents, StandardCharsets.UTF_8);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
+            String contentsToSave = currentFileContents;
+            DialogUtil.saveFileDialog("Save as .java", currentFileName.replace(".class", ".java"), List.of("*.java"), "Java source files", path -> {
+                if (path != null) {
+                    try {
+                        Files.writeString(Path.of(path), contentsToSave, StandardCharsets.UTF_8);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
                 }
-            }
+            });
 
             return true;
         }
@@ -179,7 +174,7 @@ public class ViewClassesScreen extends BaseOwoScreen<FlowLayout> {
             () -> row.surface(Surface.BLANK));
 
         row.mouseDown().subscribe((click, doubled) -> {
-            if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 UISounds.playInteractionSound();
 
                 contents.clearChildren();
@@ -217,40 +212,28 @@ public class ViewClassesScreen extends BaseOwoScreen<FlowLayout> {
 
                 GuiUtil.contextMenu(row, click.x(), click.y())
                     .button(Component.translatable("text.gadget.save_as_java"), unused -> {
-                        String path = DialogUtil.saveFileDialog(
-                            "Save as .java",
-                            filename.replace(".class", ".java"),
-                            List.of("*.java"),
-                            "Java source files"
-                        );
-
-                        if (path != null) {
-                            try {
-                                Files.writeString(Path.of(path), currentFileContents, StandardCharsets.UTF_8);
-                            } catch (IOException e) {
-                                throw new RuntimeException(e);
+                        String contentsToSave = currentFileContents;
+                        DialogUtil.saveFileDialog("Save as .java", filename.replace(".class", ".java"), List.of("*.java"), "Java source files", path -> {
+                            if (path != null && contentsToSave != null) {
+                                try {
+                                    Files.writeString(Path.of(path), contentsToSave, StandardCharsets.UTF_8);
+                                } catch (IOException e) {
+                                    throw new RuntimeException(e);
+                                }
                             }
-                        }
+                        });
                     })
                     .button(Component.translatable("text.gadget.save_as_class"), unused -> {
-                        String path = DialogUtil.saveFileDialog(
-                            "Save as .class",
-                            filename,
-                            List.of("*.class"),
-                            "JVM class files"
-                        );
-
-                        if (path != null) {
-                            try {
-                                contents.clearChildren();
-                                Files.write(
-                                    Path.of(path),
-                                    decompiler.getClassBytes(fullPath.replace(".class", ""))
-                                );
-                            } catch (IOException e) {
-                                throw new RuntimeException(e);
+                        DialogUtil.saveFileDialog("Save as .class", filename, List.of("*.class"), "JVM class files", path -> {
+                            if (path != null) {
+                                try {
+                                    contents.clearChildren();
+                                    Files.write(Path.of(path), decompiler.getClassBytes(fullPath.replace(".class", "")));
+                                } catch (IOException e) {
+                                    throw new RuntimeException(e);
+                                }
                             }
-                        }
+                        });
                     });
 
             }

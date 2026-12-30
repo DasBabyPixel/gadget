@@ -17,7 +17,7 @@ import java.util.List;
 @Mixin(GuiGraphicsExtractor.class)
 public interface GuiGraphicsExtractorAccessor {
     @Invoker("tooltip")
-    void owo$tooltip(Font textRenderer, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner, @Nullable Identifier texture);
+    void owo$tooltip(final Font font, final List<ClientTooltipComponent> lines, final int xo, final int yo, final ClientTooltipPositioner positioner, final @Nullable Identifier style, boolean extraSpaceAfterFirstLine);
 
     @Accessor("pose")
     Matrix3x2fStack owo$getPose();

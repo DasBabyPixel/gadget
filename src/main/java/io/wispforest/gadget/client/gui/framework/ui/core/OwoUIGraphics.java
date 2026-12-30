@@ -1,9 +1,9 @@
 package io.wispforest.gadget.client.gui.framework.ui.core;
 
 import com.google.common.base.Preconditions;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorType;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.framework.ui.event.WindowResizeCallback;
 import io.wispforest.gadget.client.gui.framework.ui.renderstate.CircleElementRenderState;
@@ -264,7 +264,7 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
     }
 
     public void drawTooltip(Font textRenderer, int x, int y, List<ClientTooltipComponent> components, @Nullable Identifier texture) {
-        ((GuiGraphicsExtractorAccessor) this).owo$tooltip(textRenderer, components, x, y, DefaultTooltipPositioner.INSTANCE, texture);
+        ((GuiGraphicsExtractorAccessor) this).owo$tooltip(textRenderer, components, x, y, DefaultTooltipPositioner.INSTANCE, texture, false);
     }
 
     @Override

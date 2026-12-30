@@ -1,15 +1,13 @@
 package io.wispforest.gadget.client.gui.framework.ui.util;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.framework.ui.core.Color;
 import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIGraphics;
 import io.wispforest.gadget.client.gui.framework.ui.core.PositionedRectangle;
 import io.wispforest.gadget.client.gui.framework.ui.core.Size;
-import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;

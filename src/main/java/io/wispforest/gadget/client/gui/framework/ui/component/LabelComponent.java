@@ -1,12 +1,19 @@
 package io.wispforest.gadget.client.gui.framework.ui.component;
 
-import io.wispforest.gadget.client.gui.framework.braid.widgets.label.RawLabel;
 import io.wispforest.gadget.client.gui.framework.ui.base.BaseUIComponent;
-import io.wispforest.gadget.client.gui.framework.ui.core.*;
+import io.wispforest.gadget.client.gui.framework.ui.core.AnimatableProperty;
+import io.wispforest.gadget.client.gui.framework.ui.core.Color;
+import io.wispforest.gadget.client.gui.framework.ui.core.HorizontalAlignment;
+import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIGraphics;
+import io.wispforest.gadget.client.gui.framework.ui.core.Size;
+import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.VerticalAlignment;
 import io.wispforest.gadget.client.gui.framework.ui.parsing.UIModel;
 import io.wispforest.gadget.client.gui.framework.ui.parsing.UIParsing;
 import io.wispforest.gadget.client.gui.framework.util.Observable;
+import io.wispforest.gadget.mixin.client.gui.framework.braid.ClickableStyleFinderAccessor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -93,17 +100,9 @@ public class LabelComponent extends BaseUIComponent {
         return this;
     }
 
-    public VerticalAlignment verticalTextAlignment() {
-        return this.verticalTextAlignment;
-    }
-
     public LabelComponent horizontalTextAlignment(HorizontalAlignment horizontalAlignment) {
         this.horizontalTextAlignment = horizontalAlignment;
         return this;
-    }
-
-    public HorizontalAlignment horizontalTextAlignment() {
-        return this.horizontalTextAlignment;
     }
 
     public LabelComponent lineHeight(int lineHeight) {
@@ -122,15 +121,6 @@ public class LabelComponent extends BaseUIComponent {
 
     public int lineSpacing() {
         return this.lineSpacing.get();
-    }
-
-    public LabelComponent textClickHandler(Function<@Nullable Style, Boolean> textClickHandler) {
-        this.textClickHandler = textClickHandler;
-        return this;
-    }
-
-    public Function<Style, Boolean> textClickHandler() {
-        return textClickHandler;
     }
 
     @Override
@@ -249,7 +239,7 @@ public class LabelComponent extends BaseUIComponent {
 
     @Nullable
     protected Style styleAt(int mouseX, int mouseY) {
-        var clickHandler = new RawLabel.Instance.StyleCollector(this.textRenderer, this.x + mouseX, this.y + mouseY);
+        var clickHandler = new StyleCollector(this.textRenderer, this.x + mouseX, this.y + mouseY);
         this.drawText((renderX, renderY, text, $, $$) -> clickHandler.accept(renderX, renderY, text));
 
         return clickHandler.result();
@@ -272,5 +262,13 @@ public class LabelComponent extends BaseUIComponent {
     @FunctionalInterface
     protected interface LabelDrawFunction {
         void draw(int renderX, int renderY, FormattedCharSequence text, boolean shadow, Color color);
+    }
+
+    public static class StyleCollector extends ActiveTextCollector.ClickableStyleFinder {
+
+        public StyleCollector(Font font, int clickX, int clickY) {
+            super(font, clickX, clickY);
+            ((ClickableStyleFinderAccessor) this).owo$setStyleScanner(((ClickableStyleFinderAccessor) this)::owo$setResult);
+        }
     }
 }

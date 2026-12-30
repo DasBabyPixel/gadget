@@ -1,9 +1,8 @@
 package io.wispforest.gadget.client.nbt;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.client.gui.GuiUtil;
 import io.wispforest.gadget.client.gui.TabTextBoxComponent;
-import java.util.function.Predicate;
-
 import io.wispforest.gadget.client.gui.framework.ui.component.TextBoxComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
 import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
@@ -12,9 +11,24 @@ import io.wispforest.gadget.client.gui.framework.ui.core.ParentUIComponent;
 import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.nbt.*;
+import net.minecraft.nbt.ByteArrayTag;
+import net.minecraft.nbt.ByteTag;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.EndTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.nbt.LongTag;
+import net.minecraft.nbt.ShortTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagType;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+
+import java.util.function.Predicate;
 
 public class KeyAdderWidget extends FlowLayout {
     private final NbtDataIsland island;
@@ -137,7 +151,7 @@ public class KeyAdderWidget extends FlowLayout {
     }
 
     private boolean onNameFieldKeyPressed(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_ENTER) {
+        if (input.key() == InputConstants.KEY_RETURN) {
             if (valueField == null) {
                 commit();
             } else {
@@ -152,7 +166,7 @@ public class KeyAdderWidget extends FlowLayout {
     }
 
     private boolean onValueFieldKeyPressed(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_ENTER) {
+        if (input.key() == InputConstants.KEY_RETURN) {
             commit();
 
             return true;

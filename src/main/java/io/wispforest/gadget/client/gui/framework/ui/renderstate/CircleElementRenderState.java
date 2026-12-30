@@ -1,7 +1,7 @@
 package io.wispforest.gadget.client.gui.framework.ui.renderstate;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import io.wispforest.gadget.client.gui.framework.ui.core.Color;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;

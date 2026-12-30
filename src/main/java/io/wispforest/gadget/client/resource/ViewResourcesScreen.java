@@ -1,5 +1,6 @@
 package io.wispforest.gadget.client.resource;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.GuiUtil;
@@ -20,7 +21,6 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.BufferedInputStream;
 import java.io.InputStream;
@@ -123,7 +123,7 @@ public class ViewResourcesScreen extends BaseOwoScreen<FlowLayout> {
             () -> row.surface(Surface.BLANK));
 
         row.mouseDown().subscribe((click, doubled) -> {
-            if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return false;
+            if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
             UISounds.playInteractionSound();
 

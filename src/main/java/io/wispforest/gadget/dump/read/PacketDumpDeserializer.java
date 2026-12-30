@@ -7,18 +7,6 @@ import io.wispforest.gadget.util.NetworkUtil;
 import io.wispforest.gadget.util.ProgressToast;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.io.BufferedInputStream;
-import java.io.EOFException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.OptionalInt;
-import java.util.zip.GZIPInputStream;
-
 import net.fabricmc.fabric.api.networking.v1.FriendlyByteBufs;
 import net.minecraft.client.multiplayer.RegistryDataCollector;
 import net.minecraft.core.RegistryAccess;
@@ -39,6 +27,18 @@ import net.minecraft.network.protocol.status.StatusProtocols;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.jetbrains.annotations.Nullable;
+
+import java.io.BufferedInputStream;
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.zip.GZIPInputStream;
 
 public class PacketDumpDeserializer {
     private PacketDumpDeserializer() {
@@ -161,7 +161,18 @@ public class PacketDumpDeserializer {
 
             case PLAY ->
                 switch (side) {
-                    case SERVERBOUND -> GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(registries), () -> true);
+                    case SERVERBOUND ->
+                            GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(registries), new GameProtocols.Context() {
+                                @Override
+                                public boolean hasInfiniteMaterials() {
+                                    return true;
+                                }
+
+                                @Override
+                                public boolean canUseCommandBlocks() {
+                                    return true;
+                                }
+                            });
                     case CLIENTBOUND -> GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(registries));
                 };
         };

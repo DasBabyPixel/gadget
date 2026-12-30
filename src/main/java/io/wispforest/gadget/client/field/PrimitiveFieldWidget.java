@@ -1,5 +1,6 @@
 package io.wispforest.gadget.client.field;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.wispforest.gadget.client.gui.GuiUtil;
 import io.wispforest.gadget.client.gui.TabTextBoxComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
@@ -14,7 +15,6 @@ import io.wispforest.gadget.path.ObjectPath;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 public class PrimitiveFieldWidget extends FlowLayout {
     private final PrimitiveEditData editData;
@@ -49,7 +49,7 @@ public class PrimitiveFieldWidget extends FlowLayout {
     }
 
     private boolean editFieldKeyPressed(KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_ENTER) {
+        if (input.key() == InputConstants.KEY_RETURN) {
             UISounds.playButtonSound();
 
             island.source().setPrimitiveAt(fieldPath, new PrimitiveEditData(editData.type(), editField.getValue()));
