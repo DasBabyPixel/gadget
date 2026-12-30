@@ -30,6 +30,9 @@
         "client.gui.framework.ui.access.BlockEntityAccessor",
         "client.gui.framework.ui.access.SlotAccessor"
     ],
+    "mixinextras": {
+        "minVersion": "0.5.4"
+    },
     "client": [
         "client.AbstractContainerScreenAccessor",
         "client.AbstractSelectionListAccessor",
@@ -42,6 +45,7 @@
         "client.KeyboardHandlerMixin",
         "client.LevelRendererMixin",
         "client.MinecraftMixin",
+        "client.MixinTitleScreen",
         "client.NarratorMixin",
         "client.OnlineServerEntryMixin",
         "client.PoseStackMixin",

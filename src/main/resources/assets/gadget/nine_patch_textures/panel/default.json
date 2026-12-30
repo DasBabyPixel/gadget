@@ -1,5 +1,5 @@
 {
-  "texture": "owo:textures/gui/panel.png",
+  "texture": "gadget:textures/gui/panel.png",
   "texture_width": 16,
   "texture_height": 16,
   "repeat": false,

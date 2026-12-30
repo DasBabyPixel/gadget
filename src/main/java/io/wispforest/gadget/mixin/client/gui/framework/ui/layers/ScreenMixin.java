@@ -8,6 +8,9 @@ import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,6 +33,13 @@ public abstract class ScreenMixin extends AbstractContainerEventHandler implemen
     @SuppressWarnings("ConstantConditions")
     private Screen owo$this() {
         return (Screen) (Object) this;
+    }
+
+    @Inject(method = "fadeWidgets", at = @At("TAIL"))
+    protected void fadeWidgets(float widgetFade, CallbackInfo ci) {
+        for (var owo$instance : this.owo$instances) {
+            owo$instance.adapter.setAlpha(widgetFade);
+        }
     }
 
     @SuppressWarnings("unchecked")

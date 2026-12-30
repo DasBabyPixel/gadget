@@ -15,6 +15,8 @@ import io.wispforest.gadget.client.gui.framework.ui.core.Positioning;
 import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
 import io.wispforest.gadget.client.gui.framework.ui.layers.Layer;
 import io.wispforest.gadget.client.gui.framework.ui.layers.Layers;
+import io.wispforest.gadget.client.gui.framework.ui.parsing.UIModelLoader;
+import io.wispforest.gadget.client.gui.framework.ui.util.NinePatchTexture;
 import io.wispforest.gadget.client.log.ChatLogAppender;
 import io.wispforest.gadget.client.nbt.StackComponentDataScreen;
 import io.wispforest.gadget.client.resource.ViewResourcesScreen;
@@ -36,6 +38,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.ChatFormatting;
@@ -50,6 +54,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.BlockHitResult;
@@ -74,6 +79,9 @@ public class GadgetClient implements ClientModInitializer {
         ServerData.init();
         ContextMenuScreens.init();
         ChatLogAppender.init();
+        var clientResources = ResourceLoader.get(PackType.CLIENT_RESOURCES);
+        clientResources.registerReloadListener(Gadget.id("nine_patch_metadata"), new NinePatchTexture.MetadataLoader());
+        clientResources.registerReloadListener(Gadget.id("ui_model_loader"), new UIModelLoader());
 
         GadgetNetworking.CHANNEL.registerClientbound(OpenFieldDataScreenS2CPacket.TYPE, (packet, access) -> {
             access.runtime().gui.setScreen(new FieldDataScreen(packet.target(), false, true, packet.rootData(), packet.rootChildren()));
@@ -204,7 +212,7 @@ public class GadgetClient implements ClientModInitializer {
                             }
                         });
                     }));
-        }, TitleScreen.class, PauseScreen.class);
+        }, PauseScreen.class);
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof AbstractContainerScreen<?> handled)

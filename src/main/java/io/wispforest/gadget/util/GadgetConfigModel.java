@@ -1,10 +1,5 @@
 package io.wispforest.gadget.util;
 
-import io.wispforest.gadget.client.gui.framework.config.annotation.Config;
-import io.wispforest.gadget.client.gui.framework.config.annotation.Hook;
-import io.wispforest.gadget.client.gui.framework.config.annotation.Nest;
-import io.wispforest.gadget.client.gui.framework.config.annotation.PredicateConstraint;
-import io.wispforest.gadget.client.gui.framework.config.annotation.RestartRequired;
 import io.wispforest.gadget.decompile.VineflowerVersions;
 import net.fabricmc.loader.api.SemanticVersion;
 import net.fabricmc.loader.api.Version;
@@ -14,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-@Config(name = "gadget", wrapperName = "GadgetConfig")
 public class GadgetConfigModel {
     public static final GadgetConfigModel DEFAULT = new GadgetConfigModel();
     public boolean menuButtonEnabled = true;
@@ -23,13 +17,10 @@ public class GadgetConfigModel {
     public DumpSafetyMode dumpSafety = DumpSafetyMode.ON_EXIT;
     public boolean debugKeysInScreens = true;
     public boolean matrixStackDebugging = true;
-    @RestartRequired
     public boolean silenceStartupErrors = true;
-    @PredicateConstraint("isQuiltflowerVersionValid")
     public String vineflowerVersion = VineflowerVersions.LATEST_REFERENCE;
     public boolean inspectClasses = true;
     public boolean fullDecompilationContext = true;
-    @Hook
     public List<String> hiddenFields = new ArrayList<>(List.of(
         "java.lang.Enum#name",
 
@@ -70,7 +61,6 @@ public class GadgetConfigModel {
 
         "net.minecraft.class_1297#field_5961"
     ));
-    @Nest
     public InternalSettings internalSettings = new InternalSettings();
 
     public static boolean isVineflowerVersionValid(String version) {

@@ -2,6 +2,7 @@ package io.wispforest.gadget.client.gui.framework.ui.core;
 
 import com.google.common.base.Preconditions;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.framework.ui.event.WindowResizeCallback;
 import io.wispforest.gadget.client.gui.framework.ui.renderstate.CircleElementRenderState;
 import io.wispforest.gadget.client.gui.framework.ui.renderstate.GradientQuadElementRenderState;
@@ -32,9 +33,9 @@ import java.util.function.Consumer;
 
 public class OwoUIGraphics extends GuiGraphicsExtractor {
 
-    public static final Identifier PANEL_NINE_PATCH_TEXTURE = Identifier.fromNamespaceAndPath("owo", "panel/default");
-    public static final Identifier DARK_PANEL_NINE_PATCH_TEXTURE = Identifier.fromNamespaceAndPath("owo", "panel/dark");
-    public static final Identifier PANEL_INSET_NINE_PATCH_TEXTURE = Identifier.fromNamespaceAndPath("owo", "panel/inset");
+    public static final Identifier PANEL_NINE_PATCH_TEXTURE = Gadget.id("panel/default");
+    public static final Identifier DARK_PANEL_NINE_PATCH_TEXTURE = Gadget.id("panel/dark");
+    public static final Identifier PANEL_INSET_NINE_PATCH_TEXTURE = Gadget.id("panel/inset");
 
     private final Consumer<Runnable> setTooltipDrawer;
 
@@ -44,6 +45,7 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
     }
 
     public static OwoUIGraphics of(GuiGraphicsExtractor graphics) {
+        if (graphics instanceof OwoUIGraphics g) return g;
         var owoContext = new OwoUIGraphics(
             Minecraft.getInstance(),
             graphics.guiRenderState,

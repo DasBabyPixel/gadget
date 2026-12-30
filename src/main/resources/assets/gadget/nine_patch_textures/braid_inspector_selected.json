@@ -1,5 +1,5 @@
 {
-  "texture": "owo:textures/gui/braid_inspector_selected.png",
+  "texture": "gadget:textures/gui/braid_inspector_selected.png",
   "texture_width": 5,
   "texture_height": 5,
   "repeat": false,

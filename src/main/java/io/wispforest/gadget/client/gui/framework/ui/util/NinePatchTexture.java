@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -327,17 +328,12 @@ public class NinePatchTexture {
         }
     }
 
-    public static class MetadataLoader extends SimpleJsonResourceReloadListener<NinePatchTexture> implements IdentifiableResourceReloadListener {
+    public static class MetadataLoader extends SimpleJsonResourceReloadListener<NinePatchTexture> implements PreparableReloadListener {
 
         private static final Map<Identifier, NinePatchTexture> LOADED_TEXTURES = new HashMap<>();
 
         public MetadataLoader() {
             super(NinePatchTexture.CODEC, FileToIdConverter.json("nine_patch_textures"));
-        }
-
-        @Override
-        public Identifier getFabricId() {
-            return Gadget.id("nine_patch_metadata");
         }
 
         protected void apply(Map<Identifier, NinePatchTexture> prepared, ResourceManager manager, ProfilerFiller profiler) {

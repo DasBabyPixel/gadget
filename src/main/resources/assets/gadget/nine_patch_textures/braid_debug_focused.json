@@ -1,5 +1,5 @@
 {
-  "texture": "owo:textures/gui/braid_debug_focused.png",
+  "texture": "gadget:textures/gui/braid_debug_focused.png",
   "texture_width": 128,
   "texture_height": 128,
   "repeat": true,

@@ -1,5 +1,5 @@
 {
-  "texture": "owo:textures/gui/braid_combobox.png",
+  "texture": "gadget:textures/gui/braid_combobox.png",
   "texture_width": 64,
   "texture_height": 192,
   "v": 64,

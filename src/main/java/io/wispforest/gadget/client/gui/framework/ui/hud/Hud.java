@@ -1,5 +1,6 @@
 package io.wispforest.gadget.client.gui.framework.ui.hud;
 
+import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.framework.ui.container.FlowLayout;
 import io.wispforest.gadget.client.gui.framework.ui.core.OwoUIAdapter;
 import io.wispforest.gadget.client.gui.framework.ui.core.UIComponent;
@@ -107,7 +108,7 @@ public class Hud {
             }
         });
 
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("owo", "owo_ui_hud"), (context, tickCounter) -> {
+        HudElementRegistry.addLast(Gadget.id("owo_ui_hud"), (context, tickCounter) -> {
             if (adapter == null || suppress || Minecraft.getInstance().gui.hud.isHidden()) return;
             adapter.extractRenderState(context, -69, -69, tickCounter.getGameTimeDeltaPartialTick(false));
         });

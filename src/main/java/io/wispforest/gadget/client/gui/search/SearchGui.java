@@ -6,6 +6,7 @@ package io.wispforest.gadget.client.gui.search;
 import blue.endless.jankson.annotation.Nullable;
 import java.util.*;
 
+import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.framework.ui.component.LabelComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.TextBoxComponent;
 import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
@@ -48,8 +49,7 @@ public class SearchGui extends FlowLayout {
             .padding(Insets.of(3));
 
         this
-            .child(UIComponents.texture(
-                    Identifier.fromNamespaceAndPath("owo", "textures/gui/config_search.png"),
+            .child(UIComponents.texture(Gadget.id("textures/gui/config_search.png"),
                     0,
                     0,
                     16,

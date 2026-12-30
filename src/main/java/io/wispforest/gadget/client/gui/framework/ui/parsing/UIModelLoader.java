@@ -11,6 +11,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import org.jetbrains.annotations.ApiStatus;
@@ -26,7 +27,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-public class UIModelLoader implements ResourceManagerReloadListener, IdentifiableResourceReloadListener {
+public class UIModelLoader implements ResourceManagerReloadListener, PreparableReloadListener {
 
     private static final Map<Identifier, UIModel> LOADED_MODELS = new HashMap<>();
 
@@ -103,11 +104,6 @@ public class UIModelLoader implements ResourceManagerReloadListener, Identifiabl
 
     public static Set<Identifier> allLoadedModels() {
         return Collections.unmodifiableSet(LOADED_MODELS.keySet());
-    }
-
-    @Override
-    public Identifier getFabricId() {
-        return Gadget.id("ui-model-loader");
     }
 
     @Override

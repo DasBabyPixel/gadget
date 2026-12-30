@@ -1,5 +1,5 @@
 {
-  "texture": "owo:textures/gui/slim_slider.png",
+  "texture": "gadget:textures/gui/slim_slider.png",
   "texture_width": 16,
   "texture_height": 16,
   "repeat": false,

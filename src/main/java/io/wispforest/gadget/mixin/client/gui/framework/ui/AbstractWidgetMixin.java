@@ -45,7 +45,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-@SuppressWarnings("ConstantConditions")
+@SuppressWarnings({"ConstantConditions", "AddedMixinMembersNamePattern"})
 @Mixin(AbstractWidget.class)
 public abstract class AbstractWidgetMixin implements UIComponentStub, net.minecraft.client.gui.components.events.GuiEventListener {
 

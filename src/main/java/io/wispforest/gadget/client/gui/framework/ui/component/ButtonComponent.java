@@ -40,7 +40,7 @@ public class ButtonComponent extends Button {
 
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        this.renderer.draw((OwoUIGraphics) graphics, this, a);
+        this.renderer.draw(OwoUIGraphics.of(graphics), this, a);
 
         var textRenderer = Minecraft.getInstance().font;
         int color = this.active ? 0xffffffff : 0xffa0a0a0;
@@ -107,7 +107,7 @@ public class ButtonComponent extends Button {
     public interface Renderer {
         Renderer VANILLA = (matrices, button, delta) -> {
             var texture = button.active ? button.isHovered ? HOVERED_TEXTURE : ACTIVE_TEXTURE : DISABLED_TEXTURE;
-            NinePatchTexture.draw(texture, matrices, button.getX(), button.getY(), button.width, button.height);
+            NinePatchTexture.draw(texture, matrices, button.getX(), button.getY(), button.width, button.height, new Color(1F, 1F, 1F, button.alpha));
         };
 
         static Renderer flat(int color, int hoveredColor, int disabledColor) {
@@ -133,7 +133,7 @@ public class ButtonComponent extends Button {
                     renderV += button.height;
                 }
 
-                context.blit(RenderPipelines.GUI_TEXTURED, texture, button.getX(), button.getY(), u, renderV, button.width, button.height, textureWidth, textureHeight);
+                context.blit(RenderPipelines.GUI_TEXTURED, texture, button.getX(), button.getY(), u, renderV, button.width, button.height, textureWidth, textureHeight, new Color(1F, 1F, 1F, button.alpha).argb());
             };
         }
 

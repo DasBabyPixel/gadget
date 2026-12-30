@@ -1,5 +1,5 @@
 {
-  "texture": "owo:textures/gui/scrollbar.png",
+  "texture": "gadget:textures/gui/scrollbar.png",
   "texture_width": 64,
   "texture_height": 32,
   "repeat": true,

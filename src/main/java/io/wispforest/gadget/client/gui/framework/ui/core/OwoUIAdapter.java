@@ -5,6 +5,7 @@ import io.wispforest.gadget.client.gui.framework.renderdoc.RenderDoc;
 import io.wispforest.gadget.client.gui.framework.ui.util.CursorAdapter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -61,6 +62,14 @@ public class OwoUIAdapter<R extends ParentUIComponent> implements GuiEventListen
 
         this.cursorAdapter = CursorAdapter.ofClientWindow();
         this.rootComponent = rootComponent;
+    }
+
+    public void setAlpha(float alpha) {
+        for (var child : this.rootComponent.children()) {
+            if (child instanceof AbstractWidget widget) {
+                widget.setAlpha(alpha);
+            }
+        }
     }
 
     /**
