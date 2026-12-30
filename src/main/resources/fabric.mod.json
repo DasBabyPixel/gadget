@@ -38,6 +38,9 @@
     "mixins": [
         "gadget.mixins.json"
     ],
+    "breaks": {
+        "owo": "*"
+    },
     "accessWidener": "gadget.classtweaker",
 
     "custom": {
