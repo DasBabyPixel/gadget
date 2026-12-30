@@ -11,7 +11,7 @@ public class HudInspectorScreen extends Screen implements CommandOpenedScreen {
         super(Component.empty());
         if (Hud.adapter != null) {
             Hud.suppress = true;
-            Hud.adapter.enableInspector = true;
+            Hud.adapter.owo$renderState().enableInspector = true;
         }
     }
 
@@ -27,7 +27,7 @@ public class HudInspectorScreen extends Screen implements CommandOpenedScreen {
     public void removed() {
         if (Hud.adapter != null) {
             Hud.suppress = false;
-            Hud.adapter.enableInspector = false;
+            Hud.adapter.owo$renderState().enableInspector = false;
         }
     }
 }

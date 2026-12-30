@@ -265,4 +265,8 @@ public interface UIComponentStub extends UIComponent {
     default int heightOffset() {
         throw new IllegalStateException("Interface stub method called");
     }
+
+    default CursorStyle owo$preferredCursorStyle() {
+        return CursorStyle.NONE;
+    }
 }

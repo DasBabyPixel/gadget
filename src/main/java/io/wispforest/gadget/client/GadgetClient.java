@@ -7,14 +7,6 @@ import io.wispforest.gadget.client.dump.handler.ClientPacketHandlers;
 import io.wispforest.gadget.client.field.FieldDataScreen;
 import io.wispforest.gadget.client.field.RemoteFieldDataSource;
 import io.wispforest.gadget.client.gui.ContextMenuScreens;
-import io.wispforest.gadget.client.gui.GadgetScreen;
-import io.wispforest.gadget.client.gui.framework.ui.component.UIComponents;
-import io.wispforest.gadget.client.gui.framework.ui.container.UIContainers;
-import io.wispforest.gadget.client.gui.framework.ui.core.Insets;
-import io.wispforest.gadget.client.gui.framework.ui.core.Positioning;
-import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
-import io.wispforest.gadget.client.gui.framework.ui.layers.Layer;
-import io.wispforest.gadget.client.gui.framework.ui.layers.Layers;
 import io.wispforest.gadget.client.gui.framework.ui.parsing.UIModelLoader;
 import io.wispforest.gadget.client.gui.framework.ui.util.NinePatchTexture;
 import io.wispforest.gadget.client.log.ChatLogAppender;
@@ -38,22 +30,14 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -63,7 +47,6 @@ import net.minecraft.world.phys.HitResult;
 import org.lwjgl.glfw.GLFW;
 
 import java.io.ByteArrayInputStream;
-import java.util.List;
 
 public class GadgetClient implements ClientModInitializer {
     public static final KeyMapping INSPECT_KEY = new KeyMapping("key.gadget.inspect", GLFW.GLFW_KEY_I, KeyMapping.Category.MISC);
@@ -164,55 +147,6 @@ public class GadgetClient implements ClientModInitializer {
                 ClientPacketDumper.start(true);
             }
         });
-
-        List<String> alignToButtons = List.of("menu.multiplayer", "menu.shareToLan", "menu.playerReporting");
-
-        Layers.add(UIContainers::verticalFlow, instance -> {
-            if (!Gadget.CONFIG.menuButtonEnabled()) return;
-
-            instance.adapter.rootComponent.child(UIComponents
-                    .button(Component
-                            .translatable("text.gadget.menu_button")
-                            .withStyle(ChatFormatting.BOLD)
-                            .withColor(TextColor.fromRgb(0x0096FF)), _ -> Minecraft.getInstance().gui.setScreen(new GadgetScreen(instance.screen)))
-                    .<Button>configure(button -> {
-                        button.margins(Insets.left(4)).sizing(Sizing.fixed(20));
-//                        instance.alignComponentToWidget(widget -> {
-//                            if (!(widget instanceof Button daButton)) return false;
-//                            return daButton
-//                                    .getMessage()
-//                                    .getContents() instanceof TranslatableContents translatable && alignToButtons.contains(translatable.getKey());
-//                        }, Layer.Instance.AnchorSide.RIGHT, 0, button);
-                        instance.addLayoutUpdater(() -> {
-                            var anchor = instance.queryWidget(widget -> {
-                                if (!(widget instanceof Button daButton)) return false;
-                                return daButton
-                                        .getMessage()
-                                        .getContents() instanceof TranslatableContents translatable && alignToButtons.contains(translatable.getKey());
-                            });
-
-                            if (anchor == null) {
-                                button.positioning(Positioning.absolute(0, 0));
-                                return;
-                            }
-
-                            int x = anchor.getX() + anchor.getWidth();
-                            int y = anchor.getY();
-                            while (true) {
-                                int candidateX = x + 4; // left margin
-                                var occupied = instance.queryWidget(widget -> widget.visible && widget.getX() < candidateX + 20 && widget.getX() + widget.getWidth() > candidateX && widget.getY() < y + 20 && widget.getY() + widget.getHeight() > y);
-                                if (occupied == null) break;
-                                x = occupied.getX() + occupied.getWidth();
-                            }
-
-                            if (x + 4 + 20 > instance.screen.width) {
-                                button.positioning(Positioning.absolute(0, 0));
-                            } else {
-                                button.positioning(Positioning.absolute(x, y));
-                            }
-                        });
-                    }));
-        }, PauseScreen.class);
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof AbstractContainerScreen<?> handled)

@@ -221,7 +221,7 @@ public abstract class BaseOwoContainerScreen<R extends ParentUIComponent, S exte
         if (!this.invalid) {
             super.extractRenderState(context, mouseX, mouseY, a);
 
-            if (this.uiAdapter.enableInspector) {
+            if (this.uiAdapter.owo$renderState().enableInspector) {
                 for (int i = 0; i < this.menu.slots.size(); i++) {
                     var slot = this.menu.slots.get(i);
                     if (!slot.isActive()) continue;
@@ -274,14 +274,6 @@ public abstract class BaseOwoContainerScreen<R extends ParentUIComponent, S exte
     @Override
     public GuiEventListener getFocused() {
         return this.uiAdapter;
-    }
-
-    @Override
-    public void removed() {
-        super.removed();
-        if (this.uiAdapter != null) {
-            this.uiAdapter.cursorAdapter.applyStyle(CursorStyle.NONE);
-        }
     }
 
     @Override

@@ -117,7 +117,8 @@ public class TextBoxComponent extends EditBox {
         UIParsing.apply(children, "text", e -> e.getTextContent().strip(), this::text);
     }
 
-    protected CursorStyle owo$preferredCursorStyle() {
+    @Override
+    public CursorStyle owo$preferredCursorStyle() {
         return CursorStyle.TEXT;
     }
 

@@ -5,9 +5,9 @@ import com.google.common.collect.Multimap;
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.framework.ui.core.ParentUIComponent;
 import io.wispforest.gadget.client.gui.framework.ui.core.Sizing;
+import io.wispforest.gadget.client.gui.framework.ui.core.UIComponent;
 import io.wispforest.gadget.client.gui.framework.util.pond.OwoScreenExtension;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.client.gui.screens.Screen;
@@ -80,6 +80,8 @@ public final class Layers {
 
             ScreenEvents.remove(screeen).register(screen -> {
                 for (var instance : getInstances(screen)) {
+                    var focus = instance.adapter.rootComponent.focusHandler();
+                    if (focus != null) focus.focus(null, UIComponent.FocusSource.MOUSE_CLICK);
                     instance.adapter.dispose();
                 }
             });
@@ -101,56 +103,36 @@ public final class Layers {
             });
 
             ScreenMouseEvents.allowMouseClick(screeen).register((screen, click) -> {
-                boolean handled;
-                for (var instance : getInstances(screen)) {
-                    handled = instance.adapter.mouseClicked(click, false);
-                    if (handled) return false;
+                var instances = getInstances(screen);
+                for (int i = instances.size() - 1; i >= 0; i--) {
+                    var instance = instances.get(i);
+                    boolean handled = instance.adapter.mouseClicked(click, false);
+                    var focus = instance.adapter.rootComponent.focusHandler();
+                    if (handled || focus != null && focus.focused() != null) {
+                        screen.setFocused(instance.adapter);
+                        if (click.button() == 0) screen.setDragging(true);
+                        return false;
+                    }
                 }
-
+                if (instances.stream().anyMatch(instance -> screen.getFocused() == instance.adapter))
+                    screen.setFocused(null);
                 return true;
             });
 
-            ScreenMouseEvents.allowMouseRelease(screeen).register((screen, click) -> {
-                boolean handled;
-                for (var instance : getInstances(screen)) {
-                    handled = instance.adapter.mouseReleased(click);
-                    if (handled) return false;
-                }
-
-                return true;
-            });
 
             ScreenMouseEvents
                     .allowMouseScroll(screeen)
                     .register((screen, mouseX, mouseY, horizontalAmount, verticalAmount) -> {
-                        boolean handled;
-                        for (var instance : getInstances(screen)) {
-                            handled = instance.adapter.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+                        var instances = getInstances(screen);
+                        for (int i = instances.size() - 1; i >= 0; i--) {
+                            var instance = instances.get(i);
+                            boolean handled = instance.adapter.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
                             if (handled) return false;
                         }
 
                         return true;
                     });
 
-            ScreenKeyboardEvents.allowKeyPress(screeen).register((screen, keyInput) -> {
-                boolean handled;
-                for (var instance : getInstances(screen)) {
-                    handled = instance.adapter.keyPressed(keyInput);
-                    if (handled) return false;
-                }
-
-                return true;
-            });
-
-            ScreenKeyboardEvents.allowKeyRelease(screeen).register((screen, keyInput) -> {
-                boolean handled;
-                for (var instance : getInstances(screen)) {
-                    handled = instance.adapter.keyReleased(keyInput);
-                    if (handled) return false;
-                }
-
-                return true;
-            });
         });
     }
 

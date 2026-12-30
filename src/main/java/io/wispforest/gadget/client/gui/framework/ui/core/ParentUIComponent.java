@@ -9,6 +9,7 @@ import io.wispforest.gadget.client.gui.framework.ui.parsing.IncompatibleUIModelE
 import io.wispforest.gadget.client.gui.framework.ui.parsing.UIModel;
 import io.wispforest.gadget.client.gui.framework.ui.parsing.UIParsing;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -139,8 +140,23 @@ public interface ParentUIComponent extends UIComponent {
             return;
         }
 
+
         var hoveredDescendants = new ArrayList<UIComponent>();
         this.forEachDescendantWhere(hoveredDescendants::add, component -> component.isInBoundingBox(mouseX, mouseY));
+
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean focusTargetPossible = minecraft.getLastInputType().isKeyboard();
+        if (focusTargetPossible) {
+            var focusHandler = this.focusHandler();
+            if (focusHandler != null) {
+                var focused = focusHandler.focused();
+                if (focused != null) {
+                    hoveredDescendants.add(focused);
+                }
+            }
+        }
+
+
         hoveredDescendants.remove(this);
 
         for (int i = hoveredDescendants.size() - 1; i >= 0; i--) {

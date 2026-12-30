@@ -99,7 +99,8 @@ public class ButtonComponent extends Button {
         UIParsing.apply(children, "renderer", Renderer::parse, this::renderer);
     }
 
-    protected CursorStyle owo$preferredCursorStyle() {
+    @Override
+    public CursorStyle owo$preferredCursorStyle() {
         return CursorStyle.HAND;
     }
 

@@ -112,8 +112,8 @@ public class OwoUIWidgetWrapper extends LeafInstanceWidget {
                 case MOVE -> CursorStyle.MOVE;
                 case HORIZONTAL_RESIZE -> CursorStyle.HORIZONTAL_RESIZE;
                 case VERTICAL_RESIZE -> CursorStyle.VERTICAL_RESIZE;
-                case NWSE_RESIZE -> CursorStyle.NWSE_RESIZE;
-                case NESW_RESIZE -> CursorStyle.NESW_RESIZE;
+//                case NWSE_RESIZE -> CursorStyle.NWSE_RESIZE;
+//                case NESW_RESIZE -> CursorStyle.NESW_RESIZE;
                 case NOT_ALLOWED -> CursorStyle.NOT_ALLOWED;
             };
         }

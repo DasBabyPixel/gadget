@@ -90,7 +90,7 @@ public abstract class BaseOwoScreen<R extends ParentUIComponent> extends Screen 
         } else {
             try {
                 this.uiAdapter = this.createAdapter();
-                this.build(this.uiAdapter.rootComponent);
+                this.build(this.uiAdapter.owo$renderState().rootComponent);
 
                 this.uiAdapter.inflateAndMount();
             } catch (Exception error) {
@@ -119,7 +119,7 @@ public abstract class BaseOwoScreen<R extends ParentUIComponent> extends Screen 
      * root component via {@link ParentUIComponent#childById(Class, String)}
      */
     protected <C extends UIComponent> C component(Class<C> expectedClass, String id) {
-        return this.uiAdapter.rootComponent.childById(expectedClass, id);
+        return this.uiAdapter.owo$renderState().rootComponent.childById(expectedClass, id);
     }
 
     @Override
@@ -139,7 +139,7 @@ public abstract class BaseOwoScreen<R extends ParentUIComponent> extends Screen 
         if (this.uiAdapter == null) return false;
 
         if (!input.hasControlDown()
-                && this.uiAdapter.rootComponent.focusHandler().focused() instanceof GreedyInputUIComponent inputComponent
+                && this.uiAdapter.owo$renderState().rootComponent.focusHandler().focused() instanceof GreedyInputUIComponent inputComponent
                 && inputComponent.onKeyPress(input)) {
             return true;
         }
@@ -167,13 +167,6 @@ public abstract class BaseOwoScreen<R extends ParentUIComponent> extends Screen 
     @Override
     public GuiEventListener getFocused() {
         return this.uiAdapter;
-    }
-
-    @Override
-    public void removed() {
-        if (this.uiAdapter != null) {
-            this.uiAdapter.cursorAdapter.applyStyle(CursorStyle.NONE);
-        }
     }
 
     @Override

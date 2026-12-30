@@ -45,6 +45,7 @@
         "client.KeyboardHandlerMixin",
         "client.LevelRendererMixin",
         "client.MinecraftMixin",
+        "client.MixinPauseScreen",
         "client.MixinTitleScreen",
         "client.NarratorMixin",
         "client.OnlineServerEntryMixin",
@@ -90,6 +91,7 @@
         "client.gui.framework.ui.access.MultiLineEditBoxAccessor",
         "client.gui.framework.ui.access.MultilineTextFieldAccessor",
         "client.gui.framework.ui.access.RenderSystemAccessor",
+        "client.gui.framework.ui.access.ScreenAccessor",
         "client.gui.framework.ui.access.StagedVertexBufferDrawAccessor",
         "client.gui.framework.ui.access.TextBoxComponentAccessor",
         "client.gui.framework.ui.display.GameRendererMixin",
@@ -97,8 +99,6 @@
         "client.gui.framework.ui.display.MinecraftMixin",
         "client.gui.framework.ui.display.MouseHandlerMixin",
         "client.gui.framework.ui.layers.AbstractContainerScreenAccessor",
-        "client.gui.framework.ui.layers.KeyboardHandlerMixin",
-        "client.gui.framework.ui.layers.MouseHandlerMixin",
         "client.gui.framework.ui.layers.ScreenMixin"
     ],
     "injectors": {

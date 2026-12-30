@@ -134,7 +134,7 @@ public class OpenDumpScreen extends BaseOwoScreen<FlowLayout> {
             if (input.key() != GLFW.GLFW_KEY_F || !input.hasControlDown())
                 return false;
 
-            uiAdapter.rootComponent.focusHandler().focus(searchBox, UIComponent.FocusSource.MOUSE_CLICK
+            uiAdapter.owo$renderState().rootComponent.focusHandler().focus(searchBox, UIComponent.FocusSource.MOUSE_CLICK
             );
 
             return true;

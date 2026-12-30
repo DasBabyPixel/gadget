@@ -19,13 +19,13 @@ public class BraidGraphics extends OwoUIGraphics {
 
     private final Surface surface;
 
-    protected BraidGraphics(Minecraft client, GuiRenderState renderState, int mouseX, int mouseY, Consumer<Runnable> setTooltipDrawer, Surface surface) {
+    protected BraidGraphics(Minecraft client, GuiRenderState renderState, int mouseX, int mouseY, Consumer<Runnable> setTooltipDrawer, Surface surface, GuiGraphicsExtractor backend) {
         this.surface = surface;
-        super(client, renderState, mouseX, mouseY, setTooltipDrawer);
+        super(client, renderState, mouseX, mouseY, setTooltipDrawer, backend);
     }
 
     public static BraidGraphics create(GuiGraphicsExtractor graphics, Surface surface) {
-        var braidContext = new BraidGraphics(Minecraft.getInstance(), graphics.guiRenderState, ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseX(), ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseY(), ((GuiGraphicsExtractorAccessor) graphics)::owo$setDeferredTooltip, surface);
+        var braidContext = new BraidGraphics(Minecraft.getInstance(), graphics.guiRenderState, ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseX(), ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseY(), ((GuiGraphicsExtractorAccessor) graphics)::owo$setDeferredTooltip, surface, graphics);
         ((GuiGraphicsExtractorAccessor) braidContext).owo$setScissorStack(((GuiGraphicsExtractorAccessor) graphics).owo$getScissorStack());
         ((GuiGraphicsExtractorAccessor) braidContext).owo$setPose(new MatrixStack(((GuiGraphicsExtractorAccessor) graphics).owo$getPose()));
 

@@ -1,6 +1,5 @@
 package io.wispforest.gadget.client.gui.framework.ui.core;
 
-import io.wispforest.gadget.client.gui.framework.ui.core.Animatable;
 import io.wispforest.gadget.client.gui.framework.ui.parsing.UIModelParsingException;
 import net.minecraft.util.Mth;
 import org.w3c.dom.Element;

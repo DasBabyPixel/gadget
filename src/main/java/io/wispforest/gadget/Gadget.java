@@ -26,7 +26,7 @@ public class Gadget implements ModInitializer {
             .append("] ")
             .withColor(TextColor.GRAY);
 
-    public static final boolean DEBUG = false;
+    public static final boolean DEBUG = FabricLoader.getInstance().isDevelopmentEnvironment();
 
     public static final Component PREFIX = Component
             .empty()

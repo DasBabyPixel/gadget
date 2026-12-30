@@ -52,7 +52,8 @@ public abstract class AbstractSliderButtonMixin extends AbstractWidget {
                 .doubleValue() - min) / (max - min));
     }
 
-    protected CursorStyle owo$preferredCursorStyle() {
+    @Override
+    public CursorStyle owo$preferredCursorStyle() {
         return CursorStyle.MOVE;
     }
 }

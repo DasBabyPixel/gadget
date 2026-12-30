@@ -373,7 +373,8 @@ public abstract class AbstractWidgetMixin implements UIComponentStub, net.minecr
         this.owo$getWrapper().updateY(y);
     }
 
-    protected CursorStyle owo$preferredCursorStyle() {
+    @Override
+    public CursorStyle owo$preferredCursorStyle() {
         return CursorStyle.POINTER;
     }
 

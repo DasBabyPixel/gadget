@@ -63,6 +63,7 @@ public class Layer<S extends Screen, R extends ParentUIComponent> {
         protected Instance(S screen) {
             this.screen = screen;
             this.adapter = OwoUIAdapter.createWithoutScreen(0, 0, screen.width, screen.height, Layer.this.rootComponentMaker);
+            adapter.owo$renderState().init(screen);
             Layer.this.instanceInitializer.accept(this);
         }
 

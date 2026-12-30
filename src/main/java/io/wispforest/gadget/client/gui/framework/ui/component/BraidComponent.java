@@ -135,8 +135,8 @@ public class BraidComponent extends BaseUIComponent {
             case GLFW.GLFW_CROSSHAIR_CURSOR -> io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle.CROSSHAIR;
             case GLFW.GLFW_HRESIZE_CURSOR -> io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle.HORIZONTAL_RESIZE;
             case GLFW.GLFW_VRESIZE_CURSOR -> io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle.VERTICAL_RESIZE;
-            case GLFW.GLFW_RESIZE_NWSE_CURSOR -> io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle.NWSE_RESIZE;
-            case GLFW.GLFW_RESIZE_NESW_CURSOR -> io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle.NESW_RESIZE;
+//            case GLFW.GLFW_RESIZE_NWSE_CURSOR -> io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle.NWSE_RESIZE;
+//            case GLFW.GLFW_RESIZE_NESW_CURSOR -> io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle.NESW_RESIZE;
             case GLFW.GLFW_NOT_ALLOWED_CURSOR -> io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle.NOT_ALLOWED;
 
             default -> io.wispforest.gadget.client.gui.framework.ui.core.CursorStyle.NONE;

@@ -1,20 +1,9 @@
 package io.wispforest.gadget.client.gui.framework.ui.core;
 
-import io.wispforest.gadget.Gadget;
-import io.wispforest.gadget.client.gui.framework.renderdoc.RenderDoc;
-import io.wispforest.gadget.client.gui.framework.ui.util.CursorAdapter;
-import net.minecraft.client.Minecraft;
+import io.wispforest.gadget.client.gui.framework.ui.core.adapters.OwoUIAdapterBase;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.function.BiFunction;
 
@@ -37,39 +26,21 @@ import java.util.function.BiFunction;
  *
  * @see io.wispforest.gadget.client.gui.framework.ui.base.BaseOwoScreen
  */
-public class OwoUIAdapter<R extends ParentUIComponent> implements GuiEventListener, Renderable, NarratableEntry {
+public class OwoUIAdapter<R extends ParentUIComponent> implements OwoUIAdapterBase<R> {
 
-    private static boolean isRendering = false;
-
+    private final State<R> state;
     public final R rootComponent;
-    public final CursorAdapter cursorAdapter;
 
-    protected boolean disposed = false;
-    protected boolean captureFrame = false;
-
-    protected int x, y;
-    protected int width, height;
-
-    public boolean enableInspector = false;
-    public boolean globalInspector = false;
     public int inspectorZOffset = 1000;
 
     protected OwoUIAdapter(int x, int y, int width, int height, R rootComponent) {
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
-
-        this.cursorAdapter = CursorAdapter.ofClientWindow();
-        this.rootComponent = rootComponent;
+        this.state = new State<>(this, x, y, width, height, rootComponent);
+        this.rootComponent = state.rootComponent;
     }
 
-    public void setAlpha(float alpha) {
-        for (var child : this.rootComponent.children()) {
-            if (child instanceof AbstractWidget widget) {
-                widget.setAlpha(alpha);
-            }
-        }
+    @Override
+    public State<R> owo$renderState() {
+        return state;
     }
 
     /**
@@ -83,9 +54,8 @@ public class OwoUIAdapter<R extends ParentUIComponent> implements GuiEventListen
      * @return The new UI adapter, already set up for the given screen
      */
     public static <R extends ParentUIComponent> OwoUIAdapter<R> create(Screen screen, BiFunction<Sizing, Sizing, R> rootComponentMaker) {
-        var rootComponent = rootComponentMaker.apply(Sizing.fill(100), Sizing.fill(100));
-
-        var adapter = new OwoUIAdapter<>(0, 0, screen.width, screen.height, rootComponent);
+        var adapter = createWithoutScreen(0, 0, screen.width, screen.height, rootComponentMaker);
+        adapter.owo$renderState().init(screen);
         screen.addRenderableWidget(adapter);
         screen.setFocused(adapter);
 
@@ -116,17 +86,11 @@ public class OwoUIAdapter<R extends ParentUIComponent> implements GuiEventListen
      * After this method has executed, this adapter is ready for rendering
      */
     public void inflateAndMount() {
-        this.rootComponent.inflate(Size.of(this.width, this.height));
-        this.rootComponent.mount(null, this.x, this.y);
+        this.state.inflateAndMount();
     }
 
     public void moveAndResize(int x, int y, int width, int height) {
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
-
-        this.inflateAndMount();
+        this.state.moveAndResize(x, y, width, height);
     }
 
     /**
@@ -137,74 +101,6 @@ public class OwoUIAdapter<R extends ParentUIComponent> implements GuiEventListen
      */
     // TODO properly dispose root component
     public void dispose() {
-        this.cursorAdapter.dispose();
-        this.disposed = true;
-    }
-
-    /**
-     * @return Toggle rendering of the inspector
-     */
-    public boolean toggleInspector() {
-        return this.enableInspector = !this.enableInspector;
-    }
-
-    /**
-     * @return Toggle the inspector between
-     * hovered and global mode
-     */
-    public boolean toggleGlobalInspector() {
-        return this.globalInspector = !this.globalInspector;
-    }
-
-    public int x() {
-        return this.x;
-    }
-
-    public int y() {
-        return this.y;
-    }
-
-    public int width() {
-        return this.width;
-    }
-
-    public int height() {
-        return this.height;
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        if (!(graphics instanceof OwoUIGraphics)) graphics = OwoUIGraphics.of(graphics);
-        var owoGraphics = (OwoUIGraphics) graphics;
-
-        try {
-            isRendering = true;
-
-            if (this.captureFrame) RenderDoc.startFrameCapture();
-
-            final var delta = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
-            final var window = Minecraft.getInstance().getWindow();
-
-            this.rootComponent.update(delta, mouseX, mouseY);
-
-            graphics.enableScissor(0, 0, window.getWidth(), window.getHeight());
-            this.rootComponent.draw(owoGraphics, mouseX, mouseY, a, delta);
-            graphics.disableScissor();
-
-            final var hovered = this.rootComponent.childAt(mouseX, mouseY);
-            if (!disposed && hovered != null) {
-                this.cursorAdapter.applyStyle(hovered.cursorStyle());
-            }
-
-            if (this.enableInspector) {
-                OwoUIGraphics.drawInspector(owoGraphics, this.rootComponent, mouseX, mouseY, !this.globalInspector);
-            }
-
-            if (this.captureFrame) RenderDoc.endFrameCapture();
-        } finally {
-            isRendering = false;
-            this.captureFrame = false;
-        }
     }
 
     /**
@@ -214,81 +110,6 @@ public class OwoUIAdapter<R extends ParentUIComponent> implements GuiEventListen
      * @since 0.12.19
      */
     public void drawTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        if (!(graphics instanceof OwoUIGraphics)) graphics = OwoUIGraphics.of(graphics);
-        var owoContext = (OwoUIGraphics) graphics;
-
-        final var delta = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaTicks();
-
-        this.rootComponent.drawTooltip(owoContext, mouseX, mouseY, partialTicks, delta);
-        graphics.extractDeferredElements(mouseX, mouseY, partialTicks);
-    }
-
-    @Override
-    public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.rootComponent.isInBoundingBox(mouseX, mouseY);
-    }
-
-    @Override
-    public void setFocused(boolean focused) {}
-
-    @Override
-    public boolean isFocused() {
-        return true;
-    }
-
-    @Override
-    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        return this.rootComponent.onMouseDown(click, doubled);
-    }
-
-    @Override
-    public boolean mouseReleased(MouseButtonEvent click) {
-        return this.rootComponent.onMouseUp(click);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        return this.rootComponent.onMouseScroll(mouseX, mouseY, verticalAmount);
-    }
-
-    @Override
-    public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
-        return this.rootComponent.onMouseDrag(click, deltaX, deltaY);
-    }
-
-    @Override
-    public boolean keyPressed(KeyEvent input) {
-        if (Gadget.DEBUG && input.key() == GLFW.GLFW_KEY_LEFT_SHIFT) {
-            if (input.hasControlDown()) {
-                this.toggleInspector();
-            } else if (input.hasAltDown()) {
-                this.toggleGlobalInspector();
-            }
-        }
-
-        if (Gadget.DEBUG && input.key() == GLFW.GLFW_KEY_R && RenderDoc.isAvailable()) {
-            if (input.hasAltDown() && input.hasControlDown()) {
-                this.captureFrame = true;
-            }
-        }
-
-        return this.rootComponent.onKeyPress(input);
-    }
-
-    @Override
-    public boolean charTyped(CharacterEvent input) {
-        return this.rootComponent.onCharTyped(input);
-    }
-
-    @Override
-    public NarrationPriority narrationPriority() {
-        return NarrationPriority.NONE;
-    }
-
-    @Override
-    public void updateNarration(NarrationElementOutput builder) {}
-
-    public static boolean isRendering() {
-        return isRendering;
+        this.drawTooltip(OwoUIGraphics.of(graphics), mouseX, mouseY, partialTicks);
     }
 }

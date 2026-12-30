@@ -2,6 +2,8 @@ package io.wispforest.gadget.client.gui.framework.ui.core;
 
 import com.google.common.base.Preconditions;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.platform.cursor.CursorType;
 import io.wispforest.gadget.Gadget;
 import io.wispforest.gadget.client.gui.framework.ui.event.WindowResizeCallback;
 import io.wispforest.gadget.client.gui.framework.ui.renderstate.CircleElementRenderState;
@@ -26,6 +28,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,10 +41,12 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
     public static final Identifier PANEL_INSET_NINE_PATCH_TEXTURE = Gadget.id("panel/inset");
 
     private final Consumer<Runnable> setTooltipDrawer;
+    private final GuiGraphicsExtractor backend;
 
-    protected OwoUIGraphics(Minecraft client, GuiRenderState renderState, int mouseX, int mouseY, Consumer<Runnable> setTooltipDrawer) {
+    protected OwoUIGraphics(Minecraft client, GuiRenderState renderState, int mouseX, int mouseY, Consumer<Runnable> setTooltipDrawer, GuiGraphicsExtractor backend) {
         super(client, renderState, mouseX, mouseY);
         this.setTooltipDrawer = setTooltipDrawer;
+        this.backend = backend;
     }
 
     public static OwoUIGraphics of(GuiGraphicsExtractor graphics) {
@@ -49,15 +54,23 @@ public class OwoUIGraphics extends GuiGraphicsExtractor {
         var owoContext = new OwoUIGraphics(
             Minecraft.getInstance(),
             graphics.guiRenderState,
-            ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseY(),
-            ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseX(),
-            ((GuiGraphicsExtractorAccessor) graphics)::owo$setDeferredTooltip
+            ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseY(), ((GuiGraphicsExtractorAccessor) graphics).owo$getMouseX(), ((GuiGraphicsExtractorAccessor) graphics)::owo$setDeferredTooltip, graphics
         );
 
         ((GuiGraphicsExtractorAccessor) owoContext).owo$setScissorStack(((GuiGraphicsExtractorAccessor) graphics).owo$getScissorStack());
         ((GuiGraphicsExtractorAccessor) owoContext).owo$setPose(((GuiGraphicsExtractorAccessor) graphics).owo$getPose());
 
         return owoContext;
+    }
+
+    @Override
+    public void applyCursor(@NonNull Window window) {
+        backend.applyCursor(window);
+    }
+
+    @Override
+    public void requestCursor(@NonNull CursorType cursorType) {
+        backend.requestCursor(cursorType);
     }
 
     public static UtilityScreen utilityScreen() {

@@ -46,6 +46,7 @@
     "text.gadget.info.packets_on_screen": "Packets On Screen: %1$s",
     "text.gadget.info.total_packets": "Total Packets: %1$s",
     "text.gadget.menu_button": "G",
+    "text.gadget.menu_button.tooltip": "Gadget",
     "text.gadget.stats": "s",
     "text.gadget.stats.tooltip": "View Stats",
     "text.gadget.export_button": "E",
